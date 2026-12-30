@@ -1,0 +1,11 @@
+stage,rows
+raw,2313682
+bad_timestamp,0
+bad_sensor,10392
+bad_epoch,0
+missing_temp_or_rh,372
+humidity_outside_0_100,299084
+outside_indoor_study_0_50C,118064
+exact_duplicates,0
+ambiguous_sensor_time,0
+kept,1885770

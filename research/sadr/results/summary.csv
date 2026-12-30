@@ -1,0 +1,11 @@
+policy,trials,correct_accept,false_accept,false_reject,correct_reject,actions,prefix_replayed,probes,probe_hits,extra_evals,files_rewritten,copy_bytes,rewrite_bytes
+logical,450,90,360,0,0,24000,0,0,0,0,0,0,0
+byte_guard,450,45,180,45,180,24000,0,0,0,0,0,0,0
+full_copy,450,270,180,0,0,24000,0,0,0,0,1800,95820,95820
+delta_copy,450,270,180,0,0,24000,0,0,0,0,306,95820,16575
+verify_only,450,90,90,0,270,24000,0,0,0,0,0,0,0
+delta_verify,450,270,90,0,90,24000,0,0,0,0,306,95820,16575
+select_verify,450,315,90,0,45,24000,2079,0,0,2079,306,0,16575
+probe_1,450,331,74,0,45,24000,2121,1800,16,3921,322,0,16998
+probe_4,450,343,62,0,45,24000,2119,5550,28,7669,334,0,17446
+rebuild_verify,450,360,45,0,45,24000,12030,0,0,12030,1800,0,95820

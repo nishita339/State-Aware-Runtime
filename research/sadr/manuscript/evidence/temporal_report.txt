@@ -1,0 +1,20 @@
+Temporal test | 282,866 rows | pooled hits on 10 schedules of ONE trace
+Profile Budget Checks/seed Errors  Random Stale Oldest Threshold ML Hybrid
+brief     1%      2,828    649       9     36     37    362    307    332
+brief     2%      5,657    649      13     82     89    529    467    496
+brief     5%     14,143    649      27    185    208    629    622    623
+brief    10%     28,286    649      63    390    387    646    648    648
+brief    20%     56,573    649     120    629    627    649    649    649
+bursty    1%      2,828    837       9     41     38    326    279    309
+bursty    2%      5,657    837      18     91     76    536    468    500
+bursty    5%     14,143    837      38    212    219    778    730    766
+bursty   10%     28,286    837      89    406    426    828    824    826
+bursty   20%     56,573    837     160    720    722    835    837    837
+Primary | hybrid minus baseline at 1% (NA if zero errors)
+profile  budget  baseline  net_hits  delta_pp  wins  ties  losses
+  brief       1 threshold       -30     -4.62     0     0      10
+  brief       1        ml        25     +3.85     9     0       1
+ bursty       1 threshold       -17     -2.03     1     3       6
+ bursty       1        ml        30     +3.58     8     1       1
+Real readings, simulated refresh failures. No live actions or repairs.
+SADR_STEP21_OK

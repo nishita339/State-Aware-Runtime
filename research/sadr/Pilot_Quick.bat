@@ -1,0 +1,12 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+where py >nul 2>nul
+if errorlevel 1 goto usepython
+py -3 run_study.py
+goto done
+:usepython
+python run_study.py
+:done
+if errorlevel 1 echo Study did not finish. Read the first error above. Python 3.12 is recommended.
+pause

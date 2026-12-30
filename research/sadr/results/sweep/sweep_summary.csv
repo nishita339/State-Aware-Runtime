@@ -1,0 +1,7 @@
+steps,policy,trials,correct_accept,false_accept,false_reject,correct_reject,actions,prefix_replayed,probes,probe_hits,extra_evals,files_rewritten,copy_bytes,rewrite_bytes
+10,probe_1,78,60,18,0,0,780,18,312,60,330,60,0,572
+10,probe_4,78,78,0,0,0,780,0,426,78,426,78,0,835
+50,probe_1,375,60,315,0,0,18750,315,1500,60,1815,60,0,2947
+50,probe_4,375,237,138,0,0,18750,552,5955,237,6507,237,0,11719
+100,probe_1,750,60,690,0,0,75000,690,3000,60,3690,60,0,6063
+100,probe_4,750,240,510,0,0,75000,2040,12000,240,14040,240,0,24252

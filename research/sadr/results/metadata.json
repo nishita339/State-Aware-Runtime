@@ -1,0 +1,18 @@
+{
+  "python": "3.12.16",
+  "os": "Linux",
+  "arch": "x86_64",
+  "base": "0474b2f33c2d2d7bdbb61b1f0beeed59bb7ea4f4",
+  "quick": false,
+  "workers": 3,
+  "rows": 4500,
+  "model": null,
+  "design": "deterministic matched fault matrix",
+  "checksums": {
+    "domains.csv": "8dec835c81a20f2f509e4afcac279c285fd96bb44640d8fd16424f49dad68701",
+    "faults.csv": "736f86b69b8cc96f6166c48f3302bc14806ad7615cf71deee4395a8f761c84e7",
+    "horizons.csv": "cfed56e1fae55d615727a5dcd08a29a03bf6c0195d2e77cd65cc1cd9b4e44f58",
+    "summary.csv": "bb51ab5d99257e1ffd5f92f21dd86395e49d5570967617fc75c1ff5041d51035",
+    "trials.csv": "363866916d694d9503f490d6e33bef41ff70ef053c6e8a09ffa78b22954b8ec0"
+  }
+}

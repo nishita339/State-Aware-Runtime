@@ -1,0 +1,318 @@
+{
+  "split": "test",
+  "run9": "run-k01caxjw",
+  "errors": 567,
+  "rows": 4500,
+  "repair": {
+    "lookups": 471,
+    "fixed": 471,
+    "new": 0,
+    "remaining": 96
+  },
+  "overall": [
+    {
+      "layout": "mixed",
+      "method": "random_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 110,
+      "missed": 457,
+      "precision": 0.12222222222222222,
+      "recall": 0.19400352733686066
+    },
+    {
+      "layout": "mixed",
+      "method": "age_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 372,
+      "missed": 195,
+      "precision": 0.41333333333333333,
+      "recall": 0.656084656084656
+    },
+    {
+      "layout": "mixed",
+      "method": "age_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 397,
+      "missed": 170,
+      "precision": 0.4411111111111111,
+      "recall": 0.7001763668430335
+    },
+    {
+      "layout": "mixed",
+      "method": "lookup_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 374,
+      "missed": 193,
+      "precision": 0.41555555555555557,
+      "recall": 0.6596119929453262
+    },
+    {
+      "layout": "mixed",
+      "method": "lookup_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 459,
+      "missed": 108,
+      "precision": 0.51,
+      "recall": 0.8095238095238095
+    },
+    {
+      "layout": "mixed",
+      "method": "ml_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 380,
+      "missed": 187,
+      "precision": 0.4222222222222222,
+      "recall": 0.6701940035273368
+    },
+    {
+      "layout": "mixed",
+      "method": "ml_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 471,
+      "missed": 96,
+      "precision": 0.5233333333333333,
+      "recall": 0.8306878306878307
+    },
+    {
+      "layout": "within",
+      "method": "random_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 110,
+      "missed": 457,
+      "precision": 0.12222222222222222,
+      "recall": 0.19400352733686066
+    },
+    {
+      "layout": "within",
+      "method": "age_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 372,
+      "missed": 195,
+      "precision": 0.41333333333333333,
+      "recall": 0.656084656084656
+    },
+    {
+      "layout": "within",
+      "method": "age_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 390,
+      "missed": 177,
+      "precision": 0.43333333333333335,
+      "recall": 0.6878306878306878
+    },
+    {
+      "layout": "within",
+      "method": "lookup_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 374,
+      "missed": 193,
+      "precision": 0.41555555555555557,
+      "recall": 0.6596119929453262
+    },
+    {
+      "layout": "within",
+      "method": "lookup_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 391,
+      "missed": 176,
+      "precision": 0.43444444444444447,
+      "recall": 0.689594356261023
+    },
+    {
+      "layout": "within",
+      "method": "ml_fixed",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 380,
+      "missed": 187,
+      "precision": 0.4222222222222222,
+      "recall": 0.6701940035273368
+    },
+    {
+      "layout": "within",
+      "method": "ml_adaptive",
+      "subset": "overall",
+      "checks": 900,
+      "errors": 567,
+      "caught": 421,
+      "missed": 146,
+      "precision": 0.4677777777777778,
+      "recall": 0.7425044091710759
+    }
+  ],
+  "domains": [
+    {
+      "domain": "sensor",
+      "errors": 26,
+      "fixed_checks": 300,
+      "adaptive_checks": 215,
+      "fixed_hits": 18,
+      "adaptive_hits": 14
+    },
+    {
+      "domain": "orders",
+      "errors": 336,
+      "fixed_checks": 300,
+      "adaptive_checks": 396,
+      "fixed_hits": 225,
+      "adaptive_hits": 293
+    },
+    {
+      "domain": "stock",
+      "errors": 205,
+      "fixed_checks": 300,
+      "adaptive_checks": 289,
+      "fixed_hits": 137,
+      "adaptive_hits": 164
+    }
+  ],
+  "contrasts": [
+    {
+      "layout": "mixed",
+      "baseline": "ml_fixed",
+      "primary": true,
+      "gained": 100,
+      "lost": 9,
+      "net": 91,
+      "delta_pp": 16.049382716049383,
+      "low95_pp": 12.796863888609272,
+      "high95_pp": 19.27480916030534,
+      "valid_draws": 10000,
+      "wins": 15,
+      "ties": 0,
+      "losses": 0
+    },
+    {
+      "layout": "mixed",
+      "baseline": "age_adaptive",
+      "primary": false,
+      "gained": 106,
+      "lost": 32,
+      "net": 74,
+      "delta_pp": 13.051146384479718,
+      "low95_pp": 9.062461387973642,
+      "high95_pp": 17.607260280694867,
+      "valid_draws": 10000,
+      "wins": 14,
+      "ties": 0,
+      "losses": 1
+    },
+    {
+      "layout": "mixed",
+      "baseline": "lookup_adaptive",
+      "primary": false,
+      "gained": 45,
+      "lost": 33,
+      "net": 12,
+      "delta_pp": 2.1164021164021163,
+      "low95_pp": -0.18149645273057252,
+      "high95_pp": 5.0,
+      "valid_draws": 10000,
+      "wins": 6,
+      "ties": 5,
+      "losses": 4
+    },
+    {
+      "layout": "within",
+      "baseline": "ml_fixed",
+      "primary": false,
+      "gained": 67,
+      "lost": 26,
+      "net": 41,
+      "delta_pp": 7.231040564373898,
+      "low95_pp": 4.657923072321588,
+      "high95_pp": 10.65401759257691,
+      "valid_draws": 10000,
+      "wins": 11,
+      "ties": 4,
+      "losses": 0
+    },
+    {
+      "layout": "within",
+      "baseline": "age_adaptive",
+      "primary": false,
+      "gained": 81,
+      "lost": 50,
+      "net": 31,
+      "delta_pp": 5.467372134038801,
+      "low95_pp": 2.7820710973724885,
+      "high95_pp": 10.411748385794994,
+      "valid_draws": 10000,
+      "wins": 11,
+      "ties": 4,
+      "losses": 0
+    },
+    {
+      "layout": "within",
+      "baseline": "lookup_adaptive",
+      "primary": false,
+      "gained": 82,
+      "lost": 52,
+      "net": 30,
+      "delta_pp": 5.291005291005291,
+      "low95_pp": 2.7121327064054803,
+      "high95_pp": 10.129777374790399,
+      "valid_draws": 10000,
+      "wins": 11,
+      "ties": 4,
+      "losses": 0
+    }
+  ],
+  "identity": {
+    "ml/benchmark_step14.py": "5ca444cf156c222df999c52f9f31e44c4b3487a95590c656d93ede2567188d42",
+    "ml/adaptive_step12.py": "e4ac7e834976f99198264f1a219df8d7db09474036ea6713f364c5a85dd55a64",
+    "ml/feature_study.py": "dc03638ba1572c7e4eef6ae85338018ee42214aec6f9267a56b73fd2ee7b0595",
+    "ml/build_features.py": "cbd14783c88856023c9bf57687c3ff0824ec6718b6a8fd58de45a95546e13636",
+    "ml/train_risk.py": "f3714a8f90a3b87b622f790958c1196202b52894c272240d8b3c5ba39103af15",
+    "lab/guard.py": "09665291deb65f573caa73a3d780c610b8b265beb393cb7703d022860acbc91d",
+    "benchmarks/workflows.py": "9f245c77393f1aeb2e7806ede0aae5676948387a195a076d0c0053da500c43ba",
+    "my_first_check.py": "073c5eb6761df82e8c4b56c9deb0395aedc87f89af12f5967102eecb9063ce88",
+    "ml/step9/run-k01caxjw/run.json": "21f908ca18f753b162373dd00ae1862aad4bd0dd35da2ca51d8dbac15964d44a",
+    "ml/step9/run-k01caxjw/chosen_model.joblib": "c61effd5e08994393f4089606a21048a1d0e6d2fcfbfc2309f6d8feb96f1f5b9",
+    "ml/step7_v1/groups_test.csv": "807bcb0c3476536544bd092c190f36624f3bd15afaf63d0332e09a1a899e5bc6",
+    "ml/step7_v1/X_test.csv": "429e4dd403795a06596a1c1db6cc5bc23aeb65ba2ea4aa62e93980288071e459"
+  },
+  "plan_sha256": "c2e22ea100d6b11644b0246f924eddee9eb4ea3104a2658c916bddea412d8169",
+  "freeze_sha256": "b0022790bf053bb58f2b2de30fb91b02071739bd32ff65874a9e0830b6c0f831",
+  "target_sha256": "09fc8be2de33377a2d62e57b75c4bd81233f247b27dedefd387665c1449b860d",
+  "output_sha256": {
+    "paired.csv": "42d1cf0bf163a777773ccc6f1e19479ba4dd6878409f26d23a45244b6f8ad7a2",
+    "repair_simulation.csv": "5054543bd819cb10254be52c106de9099882f28e73888184ca92a07e56497a1e",
+    "window_hits.csv": "d189d4a4d3a5d38897b18823d552ac9204908d69bac0d18ec4d4aa67c5241237",
+    "metrics.csv": "77abc8fa704f960966ca7ecc90bd5de7632e7b37e44b30c0c4fa4ed521ae8546"
+  },
+  "completed_utc": "2026-12-30T13:01:41.620998+00:00",
+  "sklearn": "1.8.0",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "limitations": [
+    "Synthetic and in-distribution. Closed-window allocation.",
+    "Only 15 clusters, with paired brief/bursty profiles kept together.",
+    "The repair simulation assumes exact historical inputs at a separate cost."
+  ]
+}

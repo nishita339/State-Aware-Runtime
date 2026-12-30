@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=9mm,footskip=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{booktabs,array,tabularx,graphicx,xcolor,fancyhdr,titlesec,amsmath}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{grayblue}{HTML}{496078}
+\definecolor{tint}{HTML}{EBF5F2}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={When a Checkpoint Preserves the Wrong Answer},pdfauthor={Nishita Singh}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\small\bfseries\color{sea} SADR\quad /\quad SYSTEMS STUDY}
+\rhead{\small\sffamily\color{grayblue}Working draft \quad 29 December 2026}
+\lfoot{\small\sffamily\color{grayblue}Nishita Singh \quad / \quad Rajasthan Technical University, Kota}
+\rfoot{\sffamily\color{sea}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sea}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{ink}}{\color{sea}\thesection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\subcap}[1]{{\small\sffamily\color{grayblue}#1\par}}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\par\endgroup}
+\newcommand{\refentry}[3]{\noindent\hangindent=1.75em\hangafter=1\makebox[1.75em][l]{\color{sea}[#1]}#2\enspace\href{#3}{Source}\par}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont When a Checkpoint Preserves\\the Wrong Answer\par}
+{\sffamily\fontsize{14}{17}\selectfont\color{sea}Selective replay and completion checks in a stateful agent runtime\par}
+\vspace{4pt}
+{\textbf{Nishita Singh}\hspace{1em}\small Computer Science and Engineering, Rajasthan Technical University, Kota, India\par}
+\vspace{3pt}
+\hrule
+\vspace{4pt}
+\lead{Abstract}
+A tool can record a wrong result faithfully. A runtime that verifies saved files against those records can then accept an incorrect workflow. We study this failure in a research version of the State-Aware Durable Runtime (SADR). A scripted agent processes sensor, order and stock events. We run ten policies on 450 matched cases, separating output validity from the runtime's completion decision. Replaying only files that disagree with saved records requires 2,079 extra row computations and admits 90 incorrect outputs. Up to four spot checks per file reduce that count to 62 at a cost of 7,669 computations. Replaying the full prefix admits 45 at a cost of 12,030. A follow-up enumeration shows why a fixed sample loses coverage as a workflow grows. Every policy misses a repeatable tool defect. These results characterize controlled failure mechanisms in local files. They do not measure the reliability of a language model.
+
+\vspace{4pt}
+\section{What does a successful recovery establish?}
+Imagine a tool that maps a temperature of 36 degrees Celsius and humidity of 70 percent to an alert code. The task requires code 1. If the tool emits 2, the runtime can save the value, compute a digest and recover the exact same file. Every byte agrees with the checkpoint. The task is still wrong.
+
+This example separates three properties. \emph{Restoration} asks whether a saved artifact can be recovered. \emph{Consistency} asks whether the artifact matches an ordered record of tool outputs. \emph{Task correctness} asks whether those outputs satisfy the original specification. A completion decision based on the second property may disagree with the third.
+
+\lead{Research questions}
+How do file restoration and final checks change the number of incorrect outputs accepted? When a tool makes a transient error, how much coverage can a fixed amount of recomputation buy as the number of actions grows?
+
+\section{Relationship to prior work}
+Partition recomputation from lineage is an established recovery technique [1]. InfiAgent separates persistent workspace state from model context [2]. Crab studies which sandbox effects need a checkpoint [3], and AgentRewind aligns agent and environment checkpoints [4]. Goal-Autopilot studies verifiable completion [5]. We borrow the distinction between an agent's decision and an externally evaluated state from $\tau$-bench [6]. VerifierBench motivates testing valid alternatives as well as invalid outputs [7].
+
+\lead{Contribution} This study presents a paired test of \emph{when} a value error occurs relative to capture and verification. It includes an error that is internally consistent, a harmless representation change and a coverage calculation that can be checked by enumeration.
+
+\note{\lead{Scope} The study uses small files, one writer, one recovery point and deterministic tools. We added the sampling policies after observing selective replay's failures. The second experiment tests sensitivity to error location. Both experiments are exploratory.}
+
+\newpage
+\section{A controlled recovery experiment}
+\lead{Workloads}
+A scripted agent calls one tool per input. For action $i$ (starting at zero), the tool appends the integer pair $[i,v_i]$ to file $i\bmod 4$. Files are ordered JSON Lines streams. All four must exist. Whitespace is immaterial. The three input distributions are synthetic and use inclusive uniform integer ranges.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Task} & \textbf{Inputs} & \textbf{Required value}\\
+\midrule
+Sensor alerts & $a\in[18,46],\ b\in[30,99]$ & One point for $a>35$ and two for $b\ge80$.\\
+Order totals & $a\in[1,12],\ b\in[50,5000]$ & $ab$ for $a<5$, otherwise $\lfloor 0.9ab\rfloor$.\\
+Stock shortfall & $a\in[0,30],\ b\in[1,35]$ & Units requested beyond stock, $\max(0,b-a)$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\lead{Runtime boundary}
+We extend the Python SADR prototype [8]. Each run uses one subtask in \texttt{StatefulRuntime.run}. A tool adapter saves its cursor and per-file records in a separate SADR state tree. At a designated cut it reloads this tree through a fresh checkpoint manager and rollback engine, then continues the remaining actions. We trigger this boundary explicitly. We do not kill a process or rewind the model, operating system or network. All policies run the full suffix, even when the boundary check has already failed, so a grader can assess the resulting files.
+
+\lead{What constitutes a receipt?}
+For each file the tool maintains a count and an ordered digest. Starting with 32 zero bytes, each update hashes the previous digest followed by one normalized integer pair and a newline, using SHA-256. The runtime saves this receipt separately from the files. It can recompute the receipt after reading and normalizing a file. The receipt records what the producer emitted. It contains no reference answer.
+
+\lead{Matched design}
+We cross three workloads, horizons $H\in\{10,50,100\}$ and generator seeds $s=0,\ldots,4$. The cut occurs after $k=\max(4,\lfloor H(3+s)/10\rfloor)$ actions. Each of these 45 base workloads receives ten conditions. Exactly the same inputs, cut and condition are shared by all ten policies. The main design therefore contains 4,500 executions and 240,000 scheduled tool actions. Recomputation is counted separately.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}p{29mm}cX@{}}
+\toprule
+\textbf{Timing} & \textbf{Conditions} & \textbf{Intervention}\\
+\midrule
+Controls & 2 & Leave files alone or insert extra JSON spaces after capture.\\
+After capture & 4 & Increment a value, delete a file, append a duplicate, or change the first value of two to four files.\\
+Before capture & 1 & Change a stored value after its receipt was recorded but before the checkpoint copies the file.\\
+After recovery & 1 & Change a stored value just before the final completion check.\\
+During production & 2 & Increment one computed value. The error either disappears on recomputation or recurs on every evaluation of that input.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\lead{Independent grading}
+After SADR decides, a separately written grader recomputes the target from immutable inputs and compares file names, contents, order and integer types. It receives no policy, fault label, receipt or runtime verdict. For the primary experiment the first target index is $(3s+H)\bmod 4$. Section 5 varies that location.
+
+\lead{Outcomes}
+Let $A$ denote acceptance and $V$ denote validity. We count valid acceptances ($A\land V$), false acceptances ($A\land\neg V$), correct rejections ($\neg A\land\neg V$) and false rejections ($\neg A\land V$) separately. A policy that rejects every claim cannot obtain a valid acceptance.
+
+\newpage
+\section{What changed the completion decision?}
+All policies require the scheduled count and a successful boundary status. The logical baseline restores only the cursor and receipts. The byte gate records any file mismatch at the cut and blocks final acceptance on that basis. Copy policies restore every saved file or only those whose bytes changed. A final check, where enabled, compares current files with the latest receipts after the suffix.
+
+Selective replay rebuilds missing files and files that disagree with their receipt, using the original inputs. It requires the reconstructed receipt to agree with the saved one. Probing adds up to $q$ uniformly sampled positions per file, without replacement. If a recomputed value differs, the tool regenerates that file and issues a fresh receipt, reusing the sampled computations. Full replay regenerates the entire prefix with new receipts. All replay variants perform the final check.
+
+\medskip
+\subcap{\textbf{Table 1.} Counts for the same 450 cases per policy. Accept and reject refer to the runtime decision. Valid and wrong refer to the external grader. The last two columns sum work over all 450 runs.}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ &\multicolumn{2}{c}{\textbf{Accepted}}&\multicolumn{2}{c}{\textbf{Rejected}}&\multicolumn{2}{c}{\textbf{Recovery work}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\textbf{Policy} & Valid & Wrong & Wrong & Valid & Extra rows & Bytes rewritten\\
+\midrule
+\csname @@input\endcsname table.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\lead{Checking and fixing serve different purposes.}
+Adding just a final receipt check to logical recovery reduces incorrect acceptances from 360 to 90. Valid acceptances remain at 90. The check catches damaged outputs but does nothing to recover them. With selective replay the same 90 wrong answers pass, yet 315 valid outputs are accepted. Recovery fixes 225 additional cases across five kinds of file damage.
+
+\lead{Copying preserves earlier errors.}
+Both copy policies repair all four forms of post-capture file damage. Neither fixes the 45 files already wrong when captured. The byte gate also rejects 45 valid outputs that differ only in formatting. Changed-file copying writes 16,575 bytes during restoration versus 95,820 for full copying. Both store the same 95,820 bytes of extra checkpoint payload.
+
+\lead{Recomputation has a limit.}
+Selective replay plus up to four probes per file repairs 28 of 45 transient tool errors in the primary design. Full prefix replay repairs all 45. Each policy with a final receipt check rejects all 45 late mutations. Every policy still admits all 45 persistent tool errors because recomputation repeats the same incorrect transformation.
+
+\note{\lead{Cost interpretation} Extra rows count additional calls to the transformation, including spot checks. Bytes count replacement file payload only. Neither measure includes reading, hashing, metadata, routine appends or hardware latency. These are work counts, not speedups.}
+
+\newpage
+\section{How coverage changes with horizon}
+The primary design places tool errors early. As an exploratory sensitivity check, we placed one transient error at every possible position before the cut, one at a time. We kept the probe sample fixed within each workload and budget. The 1,203 positions per budget yield 2,406 further executions. These positions overlap the main study and do not enlarge its independent sample size.
+
+For one faulty row in a file of $n$ rows, a uniform sample of $\min(q,n)$ rows catches it with probability $\min(q,n)/n$, provided a recomputation returns the correct value. Enumerating all positions across four balanced files therefore yields exactly $\min(4q,k)$ repairs per prefix of length $k$. The figure pools positions, giving more weight to longer prefixes.
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{coverage.pdf}
+\end{center}
+\vspace{-5pt}
+\subcap{\textbf{Figure 1.} Fraction of transient error positions repaired and accepted. Counts are exhaustive for the selected prefixes. The measured counts agree with the sampling calculation.}
+
+At ten actions, the four-probe policy covers the entire prefix. In the primary ten-action subset, it even performs more extra evaluations than full replay (918 versus 780) because selective repairs can precede sampling. At 100 actions the same probe budget covers just 32\% of positions. Maintaining a fixed coverage target requires scaling the sample with file length or obtaining other evidence about which rows are likely to be wrong.
+
+\section{Limits and next experiment}
+The condition mix determines the aggregate counts. They cannot estimate field error rates. The many runs share 45 base workloads. Neither experiment used a live language model.
+
+A next test should pair real agent runs on held-out tasks, with independent end-state checks, retry budgets, wall time and token usage. Persistent errors call for a checker that does not share the tool's implementation.
+
+\section*{References and reproducibility}
+\begingroup\footnotesize\setlength{\parskip}{1.5pt}
+\refentry{1}{M. Zaharia et al. Resilient Distributed Datasets. NSDI, 2012.}{https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final138.pdf}
+\refentry{2}{C. Yu et al. InfiAgent. arXiv:2601.03204, 2026.}{https://arxiv.org/abs/2601.03204}
+\refentry{3}{T. Wu et al. Crab. arXiv:2604.28138, 2026.}{https://arxiv.org/abs/2604.28138}
+\refentry{4}{Y. Zhuang et al. AgentRewind. arXiv:2608.14380, 2026.}{https://arxiv.org/abs/2608.14380}
+\refentry{5}{Y. Deng. Goal-Autopilot. arXiv:2606.11688, 2026.}{https://arxiv.org/abs/2606.11688}
+\refentry{6}{S. Yao et al. $\tau$-bench. arXiv:2406.12045, 2024.}{https://arxiv.org/abs/2406.12045}
+\refentry{7}{J. Yin et al. VerifierBench. arXiv:2610.28679, 2026.}{https://arxiv.org/abs/2610.28679}
+\refentry{8}{N. Singh. State-Aware Runtime, base commit \texttt{0474b2f}, 2026.}{https://github.com/nishita339/State-Aware-Runtime/tree/0474b2f33c2d2d7bdbb61b1f0beeed59bb7ea4f4}
+\smallskip
+\textbf{Draft disclosure.} ChatGPT assisted with study design, code, execution, analysis and writing. The accompanying research package contains the modified source and raw CSVs. Author review and independent replication are pending.
+\endgroup
+\end{document}

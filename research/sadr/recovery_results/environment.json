@@ -1,0 +1,6 @@
+{
+  "python": "3.12.16",
+  "os": "Linux",
+  "workers": 3,
+  "scheduled": 825
+}
