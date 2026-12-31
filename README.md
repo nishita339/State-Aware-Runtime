@@ -1,46 +1,83 @@
-# State-Aware Durable Runtime (SADR)
+# VeriSense AI
 
-**Which stale outputs should a runtime check?**
+**Which outputs should a system double-check when it cannot afford to check them all?**
 
-A sensor last reported 36 °C, but the current temperature is 35 °C. Replaying the cached reading reproduces the original heat alert exactly. Is the alert still correct? SADR studies how to spend a limited number of source checks on questions like this.
+VeriSense AI ranks workflow outputs for verification when a failed refresh leaves the system working with old data. It compares simple rules with a learned risk model, then measures how many wrong decisions each strategy catches under the same check budget.
 
-[Read the 10-page manuscript](research/sadr/manuscript/SADR-Manuscript.pdf) · [Explore the study](research/sadr/) · [Inspect the evidence](research/sadr/manuscript/evidence/) · [Reproduce the results](research/sadr/docs/REPRODUCE.md)
+[Try the simulator](web/README.md) · [Read the manuscript](research/sadr/manuscript/SADR-Manuscript.pdf) · [Explore the evidence](research/sadr/manuscript/evidence/) · [Run the runtime](docs/runtime.md) · [Reproduce the study](research/sadr/docs/REPRODUCE.md)
 
-**Nishita Singh** · Computer Science and Engineering, Rajasthan Technical University, Kota, India  
-Research manuscript, version 3 · 31 December 2026 · Peer review and publication pending
+## Why a stale reading can still be right
 
-## What changes when workflows share checks?
+Suppose a sensor triggers a heat alert above 35 °C. Two devices both last reported 36 °C. Both missed their next refresh.
 
-We generated 30,000 synthetic outputs across 300 source workflows. In the held-out split, the same learned model ranked 4,500 outputs for 900 checks. Allowing a group of six runs to share checks raised overall recall by **16.05 percentage points**, but it also moved checks away from sensors.
+| Device | Cached value | Current value | Cached decision | Audit |
+|---|---:|---:|---|---|
+| A | 36 °C | 38 °C | Heat alert | Correct |
+| B | 36 °C | 35 °C | Heat alert | False alarm |
 
-| Allocation | Errors caught out of 567 | Overall recall | Sensor errors caught out of 26 |
+Both cached readings have the same age. Only one decision is wrong. Replaying the cached calculation gives the same alert again. Verifying it requires a fresh source value.
+
+## Try it in your browser
+
+Download the repository ZIP from **Code → Download ZIP**, extract it, and open **`web/index.html`**. The demo runs locally without Python, a GPU, or an API key.
+
+1. Choose **Run model** with **Brief misses**, schedule **27001** and a **5%** budget.
+2. Compare **ML model** with **Threshold**. They catch 69 and 74 of the same 105 errors, respectively, using 449 checks each.
+3. Inspect **Missed errors** in the audit table. Change the budget to see which decisions get checked next.
+
+The simulator runs the exported model on 8,991 UCI readings. **Study results** displays saved comparisons for UCI and Intel Lab. Both use real readings with simulated refresh failures.
+
+## How verification works
+
+```mermaid
+flowchart LR
+    A[Cached readings and history] --> B[Rank outputs]
+    B --> C[Allocate checks]
+    C --> D[Verify selected outputs]
+    E[Source readings] --> D
+    D --> F[Flag incorrect alerts]
+```
+
+The model uses 16 features, including cache age, recent refresh misses, changes in visible readings and distance to alert thresholds. The simulator ranks each completed batch before grading it. Unchecked outputs retain an unknown status until the offline audit.
+
+**Recall** measures the share of all errors caught. **Precision** measures the share of checks that found an error. A high recall can still require many checks per discovery.
+
+## Research findings
+
+### Sharing checks helped overall but reduced sensor coverage
+
+The synthetic benchmark contains 30,000 outputs from 300 workflows. In the held-out test, the same model ranked 4,500 outputs with 567 errors. Each policy spent exactly 900 checks.
+
+| Allocation policy | Errors caught | Recall | Sensor errors caught |
 |---|---:|---:|---:|
-| Fixed, 10 checks per run | 380 | 67.02% | 18 |
-| Shared across domains, 5–15 per run | 471 | 83.07% | 14 |
-| Shared within each domain, 5–15 per run | 421 | 74.25% | 24 |
+| Fixed quota per run | 380 / 567 | 67.02% | 18 / 26 |
+| Shared across domains | **471 / 567** | **83.07%** | 14 / 26 |
+| Shared within each domain | 421 / 567 | 74.25% | **24 / 26** |
 
-The gain from sharing across domains had a paired 95% bootstrap interval of 12.80 to 19.27 percentage points across 15 windows. [Domain breakdown](research/sadr/manuscript/evidence/metrics.csv) · [Paired comparisons](research/sadr/manuscript/evidence/paired.csv)
+Sharing checks across domains caught **91 additional errors** overall. The recall gain was 16.05 percentage points, with a paired 95% bootstrap interval of 12.80 to 19.27 points across 15 windows. Keeping checks within domains caught ten more sensor errors than unrestricted sharing.
 
-## Which ranking works with one check per 100 outputs?
+[Domain counts](research/sadr/manuscript/evidence/metrics.csv) · [Paired comparisons](research/sadr/manuscript/evidence/paired.csv)
 
-We held the quota fixed and transferred the synthetic model to two logged sensor traces. We simulated refresh failures under ten schedules per profile. The table shows pooled error recall, the fraction of erroneous outputs selected for checking.
+### A simple rule led in three of four sensor settings
 
-| Trace | Failure pattern | Threshold distance | Boosting | Hybrid rank sum |
+We applied the frozen synthetic model to logged sensor readings. At a 1% budget, the threshold rule prioritizes stale values closest to an alert boundary. The hybrid adds the threshold and model ranks. Values below are pooled recall.
+
+| Trace | Miss pattern | Threshold | Boosting | Hybrid |
 |---|---|---:|---:|---:|
-| Intel Lab, 282,866 test readings | Brief | **55.78%** | 47.30% | 51.16% |
+| Intel Lab · 282,866 test readings | Brief | **55.78%** | 47.30% | 51.16% |
 | Intel Lab | Bursty | **38.95%** | 33.33% | 36.92% |
-| UCI Air Quality, 8,991 hourly readings | Brief | **20.83%** | 18.76% | 20.43% |
+| UCI Air Quality · 8,991 readings | Brief | **20.83%** | 18.76% | 20.43% |
 | UCI Air Quality | Bursty | 7.48% | **7.99%** | **7.99%** |
 
-![Recall by verification budget on the Intel Lab test trace for six ranking policies under brief and bursty failures](research/sadr/docs/figures/recall_by_budget.png)
+![Intel Lab error recall across five verification budgets for six ranking methods](research/sadr/docs/figures/recall_by_budget.png)
 
-The threshold rule led in three of four settings at 1%. On UCI under bursty failures, even perfect ranking could catch at most 890 of 2,592 pooled errors before batch constraints. Replaying a trace under multiple schedules does not create independent deployments. These experiments measure offline selection. They do not establish live recovery reliability or LLM accuracy.
+Each profile reuses a single trace under ten failure schedules. These comparisons measure sensitivity to the simulated schedules. They cannot establish performance on independent deployments or actual outages. Selecting an error for review also leaves the repair step to a separate process.
 
-[All Intel budgets](research/sadr/manuscript/evidence/all_budgets.csv) · [All UCI budgets](research/sadr/manuscript/evidence/uci_summary.csv) · [Timing measurements](research/sadr/external/local/performance.csv)
+[Intel results](research/sadr/manuscript/evidence/all_budgets.csv) · [UCI results](research/sadr/manuscript/evidence/uci_summary.csv) · [CPU measurements](research/sadr/external/README.md)
 
-## Verify the study
+## Verify the results
 
-Use Linux or Ubuntu under WSL with Python 3.12. From the repository root, run the following commands in Bash.
+Run these commands from the repository root in Linux or Ubuntu on WSL with Python 3.12.
 
 ```bash
 cd research/sadr
@@ -51,38 +88,29 @@ python scripts/check.py
 python -m unittest tests.test_external
 ```
 
-After installation, these checks run offline. They verify the archived evidence and exercise 17 regression tests. No GPU, Ollama server or API key is needed.
+After installation, the checks verify archived files, recompute aggregate comparisons and run 17 tests offline. For a fresh training run, follow the [reproduction guide](research/sadr/docs/REPRODUCE.md) and the [UCI follow-up](research/sadr/external/README.md).
 
-For a full rebuild, start in a fresh research directory with the environment above activated.
+To compare all 600 browser benchmark results with the Python reference, run `node web/verify.cjs` from the repository root.
 
-```bash
-python scripts/reproduce.py
-```
+## Repository map and technology
 
-This rebuilds the synthetic and Intel studies. Use the Step 9 run ID printed after `SADR_REBUILD_OK` in place of `YOUR_RUN_ID` for the UCI follow-up.
-
-```bash
-python ml/external_step27.py --run9 YOUR_RUN_ID
-```
-
-Only load a model you trained locally. The rebuild downloads the source datasets if needed. [UCI protocol and timing boundaries](research/sadr/external/README.md)
-
-## Repository guide
-
-| Path | Purpose |
+| Component | What you can explore |
 |---|---|
-| [src/state_aware_runtime](src/state_aware_runtime/) | Original runtime, state management, contracts and recovery |
-| [examples](examples/) · [deploy](deploy/) · [tests](tests/) | Runtime examples, deployment configuration and tests |
-| [research/sadr/ml](research/sadr/ml/) | Research data generation, ranking, verification and profiling |
-| [research/sadr/llm](research/sadr/llm/) | Separate local tool-dispatch pilot |
-| [research/sadr/manuscript](research/sadr/manuscript/) | Current PDF, LaTeX source and evidence tables |
-| [research/sadr/tests](research/sadr/tests/) | Research and runtime regression tests |
+| [Browser lab](web/) | HTML, CSS and JavaScript inference, strategy comparison and CSV export |
+| [Verification study](research/sadr/) | Python, pandas, NumPy and scikit-learn for grouped validation, gradient boosting and ranking |
+| [Runtime](src/state_aware_runtime/) | Python, SQLite, FastAPI and WebSockets for state, contracts, recovery and inspection |
+| [Examples](examples/) · [Tests](tests/) · [Deployment](deploy/) | Local workflows, pytest, Docker and deployment configuration |
+| [Agent pilot](research/sadr/llm/) | Optional Ollama and Qwen3 tool-dispatch experiments, separate from the ranking benchmarks |
+| [Current manuscript](research/sadr/manuscript/) | PDF, LaTeX, figures and evidence tables |
 
-The top-level runtime and the research snapshot share this branch. Run paper experiments from `research/sadr`. The original [runtime guide](https://github.com/nishita339/State-Aware-Runtime/blob/0474b2f33c2d2d7bdbb61b1f0beeed59bb7ea4f4/README.md) documents the earlier version. The current manuscript and the evidence linked here supersede earlier benchmark claims for this study.
+**Compatibility.** VeriSense AI is the project name. SADR stands for State-Aware Durable Runtime. Existing imports, the `sadr` command, environment variables, artifact names and research paths remain valid. The new `verisense` command opens the same runtime CLI. The top-level [paper archive](paper/) contains earlier runtime work.
 
-## Data and license
+## Author, data and license
+
+**Nishita Singh** · Computer Science and Engineering, Rajasthan Technical University, Kota, India
+
+The [version 3 manuscript](research/sadr/manuscript/SADR-Manuscript.pdf) is a research draft. Peer review and publication are pending.
 
 - [Intel Lab Data](https://db.csail.mit.edu/labdata/labdata.html) by Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Paskin and Romain Thibaux.
-- [Air Quality](https://doi.org/10.24432/C59K5F) by S. De Vito, UCI Machine Learning Repository, 2008, CC BY 4.0. The study uses temperature and relative humidity.
-
-Project code is distributed under the [MIT license](LICENSE). Third-party data retain their respective terms. The manuscript describes the use of AI assistance.
+- [Air Quality](https://doi.org/10.24432/C59K5F) by S. De Vito, UCI Machine Learning Repository, 2008, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The browser lab includes filtered temperature and humidity readings with simulated misses.
+- Project code uses the [MIT license](LICENSE). Third-party materials retain their respective terms.

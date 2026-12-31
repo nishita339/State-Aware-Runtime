@@ -1,4 +1,6 @@
-# SADR · Which stale outputs should a runtime check?
+# VeriSense AI · Verification study
+
+[Project overview](../../README.md) · [Browser simulator](../../web/) · [Runtime guide](../../docs/runtime.md)
 
 A cached reading can be old and still produce the right answer. When only a fraction of outputs can be verified, two choices matter. How should workflows share checks? Which outputs deserve the first check?
 
@@ -24,16 +26,18 @@ The threshold rule had the highest recall at 1% but precision was only 1.28% for
 
 ## Quick start
 
-Use Linux or WSL Ubuntu, Python 3.12 and a CPU. From the repository root run
+Use Linux or WSL Ubuntu, Python 3.12 and a CPU. From the Git repository root, run
 
 ```bash
+cd research/sadr
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements-research.txt
 python scripts/check.py
+python -m unittest tests.test_external
 ```
 
-The offline check verifies file hashes, runs 14 regression tests, and recomputes the paired comparisons from archived counts. It prints `SADR_STEP24_OK`. For a new end-to-end run in a clean copy use `python scripts/reproduce.py`. This downloads approximately 34 MB of sensor data. [Detailed instructions](docs/REPRODUCE.md)
+The offline check verifies file hashes, runs 14 regression tests, and recomputes the paired comparisons from archived counts. It prints `SADR_STEP24_OK`. The separate external test command adds three UCI checks. For a new end-to-end run in a clean copy use `python scripts/reproduce.py`. This downloads approximately 34 MB of sensor data. [Detailed instructions](docs/REPRODUCE.md)
 
 ## Where to start
 
@@ -49,7 +53,7 @@ The offline check verifies file hashes, runs 14 regression tests, and recomputes
 
 ## Provenance and status
 
-Research manuscript by Nishita Singh, Rajasthan Technical University, Kota. This repository snapshot is based on [State-Aware-Runtime](https://github.com/nishita339/State-Aware-Runtime). Manuscript review and publication are pending. AI assistance is disclosed in the manuscript.
+Research manuscript by Nishita Singh, Rajasthan Technical University, Kota. The study retains the original SADR identifier in its scripts and evidence. Manuscript review and publication are pending. AI assistance is disclosed in the manuscript.
 
 [Intel Lab Data](https://db.csail.mit.edu/labdata/labdata.html) is credited to Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Paskin and Romain Thibaux. The original sensor archive and model binaries are excluded. The [MIT license](LICENSE) covers project code. Dataset and third-party materials retain their respective terms.
 

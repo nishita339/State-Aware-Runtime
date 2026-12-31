@@ -25,6 +25,7 @@ def test_dashboard_endpoint(client: TestClient):
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "State-Aware Durable Runtime" in response.text
+    assert "VeriSense AI" in response.text
     assert "WebSocket Live" in response.text
 
 

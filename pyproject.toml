@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "state-aware-runtime"
 version = "0.1.0"
-description = "State-Aware Durable Runtime for Reliable Long-Horizon AI Agents"
+description = "VeriSense AI — state-aware execution, recovery and budgeted output verification"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -50,6 +50,7 @@ llm = [
 ]
 
 [project.scripts]
+verisense = "state_aware_runtime.cli:main"
 sadr = "state_aware_runtime.cli:main"
 
 [tool.setuptools.packages.find]

@@ -1,11 +1,13 @@
-# Reproducing the SADR study
+# VeriSense AI · Reproducing the SADR study
+
+Run these commands inside `research/sadr/` after [setting up the research environment](../README.md#quick-start).
 
 Use a fresh checkout on Linux x86-64 or Ubuntu under WSL. The research environment was tested with CPython 3.12. Install the direct dependencies in [requirements-research.txt](../requirements-research.txt) in an isolated virtual environment. The default experiment needs no GPU, hosted API, Docker or Ollama server.
 
 ## Three levels of verification
 
 1. Run `python manuscript/verify.py` with NumPy to check the exported tables and paired bootstrap. No network access is needed.
-2. Run `python scripts/check.py` with the research dependencies installed. It checks 37 source and evidence files against the reference manifest and runs the offline test group. For comparison with a previous local execution, append `--local ~/sadr-study/SADR-Recovery --run22 YOUR_STEP22_FOLDER_NAME`. Only the four result tables and copies of ML and LLM scripts are compared. Local data stay in place. Script differences are reported separately.
+2. Run `python scripts/check.py` with the research dependencies installed. It checks the listed source and evidence files against the reference manifest and runs the offline test group. For comparison with a previous local execution, append `--local ~/sadr-study/SADR-Recovery --run22 YOUR_STEP22_FOLDER_NAME`. Only the four result tables and copies of ML and LLM scripts are compared. Local data stay in place. Script differences are reported separately.
 3. Run `python scripts/reproduce.py` to execute the study end to end. The runner discovers new run IDs, trains its own model, checks the synthetic and temporal outputs against the archived values and prints `SADR_REBUILD_OK`. It stops if a previous Step 7 directory exists. For a new run use a fresh copy. After interruption keep the partial copy for inspection. Never load an untrusted joblib file.
 
 ## Execution order

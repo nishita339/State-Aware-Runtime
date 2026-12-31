@@ -1,4 +1,6 @@
-# External trace and CPU measurements
+# VeriSense AI · UCI Air Quality evaluation and CPU measurements
+
+[Study overview](../README.md) · [Evidence](../manuscript/evidence/uci_summary.csv)
 
 The ten-page manuscript reports this exploratory follow-up in Section 10. The review budget, six rankings, synthetic model and alert logic stay unchanged. No tuning on UCI. Source readings are real, refresh failures simulated.
 

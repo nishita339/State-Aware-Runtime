@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VeriSense AI · Runtime Lab</title><link rel="stylesheet" href="styles.css">
+<header><nav><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#006954"/><path d="M5 18h6l4-10 5 18 4-10h5" fill="none" stroke="#baffc8" stroke-width="2.5" stroke-linejoin="round"/></svg>VeriSense AI <span>Runtime Lab</span></strong><a href="../research/sadr/SADR-Lab.html">Recovery lab</a><a href="../research/sadr/manuscript/SADR-Manuscript.pdf">Paper (PDF)</a><a href="https://github.com/nishita339/State-Aware-Runtime">GitHub</a></nav></header>
+<main>
+<div class="intro"><div><h1>Verification simulator</h1><p>How many incorrect alerts can you catch with a limited number of checks?</p></div><div class="switch"><button id="live" aria-pressed="true">Run model</button><button id="pooled" aria-pressed="false">Study results</button></div></div>
+<section class="controls">
+<label>Dataset<select id="dataset"><option>UCI Air Quality</option><option>Intel Lab</option></select></label>
+<label>Refresh failures<select id="pattern"><option value="brief">Brief misses</option><option value="bursty">Bursty misses</option></select></label>
+<label>Schedule<select id="seed"></select></label>
+<div>Check budget<div class="switch" id="budgets"></div></div></section>
+<p id="context"></p>
+<div class="grid">
+<section><h2>Errors caught by strategy</h2><p>Select a strategy to inspect its recall and missed alerts.</p><div id="bars"></div></section>
+<section class="focus" aria-live="polite"><div id="summary"></div><div class="rule"></div><div id="explain"></div></section>
+</div>
+<section id="events"><div class="line"><h2>Alert audit</h2><select aria-label="Filter alerts" id="filter"><option value="miss">Missed errors</option><option value="hit">Caught errors</option><option value="check">All checked</option><option value="all">All readings</option></select><button id="csv">Export CSV</button></div>
+<div class="scroll"><table><thead><tr><th>Reading time</th><th>Cache age</th><th>Cached °C</th><th>Cached RH</th><th>Alert</th><th>Expected</th><th>Outcome</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="line"><small id="pages"></small><button id="prev">Previous</button><button id="next">Next</button></div></section>
+<details><summary>How the experiment works</summary><p>Run model scores 8,991 hourly UCI readings in this browser with the exported gradient-boosted trees. Each schedule simulates refresh failures. A missed refresh reuses an older reading, which may still produce the correct alert.</p><p>The alert adds 1 for temperature above 35 °C and 2 for relative humidity at least 80%. Each strategy ranks outputs within a completed batch of 100. The last batch has 91 readings. The check count rounds down per batch. Only after ranking do we compare alerts against the current readings.</p><p>Study results show saved counts pooled over ten schedules on one trace per dataset. The Intel Lab results use the held-out temporal split. These are offline experiments with simulated failures. No live devices are controlled or repaired.</p></details>
+<footer>Study by Nishita Singh · <a href="https://doi.org/10.24432/C59K5F">S. De Vito, Air Quality (UCI, 2008)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Filtered temperature and humidity data with simulated misses.</footer>
+</main><script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script></html>
