@@ -1,0 +1,7 @@
+stage,samples,median_ms,p95_ms,cpu_median_ms
+history_full_trace,10,0.67582,0.92314,0.62527
+threshold_rank,89,0.02462,0.02842,0.02335
+ml_rank,89,1.99745,2.20903,1.84555
+fusion_only,89,0.01597,0.02343,0.01522
+local_grade_1,89,0.01042,0.01414,0.01018
+local_grade_20,89,0.00562,0.00786,0.00563

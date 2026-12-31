@@ -1,0 +1,49 @@
+{
+  "source": "https://archive.ics.uci.edu/static/public/360/air+quality.zip",
+  "archive_sha256": "d4a64013fb385288a8a48d9d193ca7079b2e1bbddf6f8d458feb8c08ab2b8a2a",
+  "model_sha256": "c61effd5e08994393f4089606a21048a1d0e6d2fcfbfc2309f6d8feb96f1f5b9",
+  "script_sha256": "e5ff7f261357d01c95f6e939a9970cd6dd35dfc774ff3d3e6e4d1a35bf7596c8",
+  "profiles": {
+    "clean": [
+      0.0,
+      0.0
+    ],
+    "brief": [
+      0.24,
+      0.24
+    ],
+    "bursty": [
+      0.17,
+      0.72
+    ]
+  },
+  "seeds": [
+    27001,
+    27002,
+    27003,
+    27004,
+    27005,
+    27006,
+    27007,
+    27008,
+    27009,
+    27010
+  ],
+  "primary": 1,
+  "budgets": [
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "methods": [
+    "random",
+    "stale_random",
+    "oldest",
+    "threshold",
+    "ml",
+    "hybrid"
+  ],
+  "protocol": "Frozen Step 9. Entire new trace. Reset after any non-hourly gap. Opposite profiles share uniforms. Closed batches of 100 with floor tail. Independent trace, simulated refresh failures."
+}

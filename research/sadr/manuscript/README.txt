@@ -8,3 +8,5 @@ Sensor study: cleaning.csv, splits.csv, protocol.json, temporal_report.txt, temp
 The reference runs have their own identifiers. These are not copies of the author's local results.
 Use python verify.py with NumPy to check aggregate consistency and recompute the four schedule bootstrap comparisons.
 This is an editing and results archive. It excludes raw sensor data, models and the full experimental environment.
+
+Version 3 (31 December 2026). UCI counts are reference records that the author's Step 27 run matched row by row. Timings are transcribed from the author's step27-t6g2yuyr terminal output, rounded to five decimal places in milliseconds. Peak process RSS was 160.4 MiB. The ZIP contains summary timings only. The machine-specific raw timings remain in the local run folder.

@@ -52,3 +52,7 @@ The offline check verifies file hashes, runs 14 regression tests, and recomputes
 Research manuscript by Nishita Singh, Rajasthan Technical University, Kota. This repository snapshot is based on [State-Aware-Runtime](https://github.com/nishita339/State-Aware-Runtime). Manuscript review and publication are pending. AI assistance is disclosed in the manuscript.
 
 [Intel Lab Data](https://db.csail.mit.edu/labdata/labdata.html) is credited to Peter Bodik, Wei Hong, Carlos Guestrin, Sam Madden, Mark Paskin and Romain Thibaux. The original sensor archive and model binaries are excluded. The [MIT license](LICENSE) covers project code. Dataset and third-party materials retain their respective terms.
+
+## Additional external evaluation
+
+[UCI Air Quality transfer and CPU profiling](external/README.md) reports a separate follow-up using the frozen model. [Local timing records](external/local/performance.csv) should be interpreted on the measured host.
