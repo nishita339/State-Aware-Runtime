@@ -767,10 +767,16 @@ class TestMEALoop:
         sub_result = SubtaskResult(subtask=subtask, success=True)
 
         verified, summary = auditor.audit(
-            subtask, sub_result, {"output_exists": True, "output_exists = true": True}
+            subtask, sub_result, {"output_exists": True, "output file present": True}
         )
         assert verified is True
         assert "PASS" in summary
+
+        # Matching a postcondition twice is no proof of the separate criterion.
+        verified, _ = auditor.audit(
+            subtask, sub_result, {"output_exists": True, "output_exists = true": True}
+        )
+        assert verified is False
 
 
 # ============================================================================

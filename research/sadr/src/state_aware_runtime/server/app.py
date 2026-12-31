@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="State-Aware Durable Runtime API",
+    title="VeriSense AI Runtime API",
     description="Production-grade real-time distributed runtime for reliable long-horizon AI agents.",
     version=__version__,
     lifespan=lifespan,
@@ -82,7 +82,7 @@ async def dashboard() -> HTMLResponse:
     html_file = Path(__file__).parent / "static" / "index.html"
     if html_file.exists():
         return HTMLResponse(content=html_file.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>State-Aware Durable Runtime Dashboard</h1>")
+    return HTMLResponse("<h1>VeriSense AI — State-Aware Durable Runtime Dashboard</h1>")
 
 
 @app.get("/health", tags=["System"])

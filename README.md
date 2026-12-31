@@ -96,11 +96,13 @@ To compare all 600 browser benchmark results with the Python reference, run `nod
 
 ## Repository map and technology
 
+The CLI, FastAPI server and experiments share one [runtime implementation](research/sadr/src/state_aware_runtime/). Install from the repository root with `python -m pip install -e ".[dev,server]"`. For direct source use, set `PYTHONPATH=research/sadr/src` instead of `src`. The shared auditor requires exact boolean facts or typed equality checks. A matching substring alone cannot verify a claim.
+
 | Component | What you can explore |
 |---|---|
 | [Browser lab](web/) | HTML, CSS and JavaScript inference, strategy comparison and CSV export |
 | [Verification study](research/sadr/) | Python, pandas, NumPy and scikit-learn for grouped validation, gradient boosting and ranking |
-| [Runtime](src/state_aware_runtime/) | Python, SQLite, FastAPI and WebSockets for state, contracts, recovery and inspection |
+| [Runtime](research/sadr/src/state_aware_runtime/) | Python, SQLite, FastAPI and WebSockets for state, contracts, recovery and inspection |
 | [Examples](examples/) · [Tests](tests/) · [Deployment](deploy/) | Local workflows, pytest, Docker and deployment configuration |
 | [Agent pilot](research/sadr/llm/) | Optional Ollama and Qwen3 tool-dispatch experiments, separate from the ranking benchmarks |
 | [Current manuscript](research/sadr/manuscript/) | PDF, LaTeX, figures and evidence tables |

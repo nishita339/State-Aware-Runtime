@@ -24,11 +24,11 @@ The demo writes to local workspace, state and log directories. Use the session I
 
 | Question | Implementation |
 |---|---|
-| What starts the demo? | [CLI](../src/state_aware_runtime/cli.py) and [example agent](../examples/demo_run.py) |
-| What actions are allowed? | [Contracts](../src/state_aware_runtime/contracts.py) and [firewall](../src/state_aware_runtime/firewall.py) |
-| What state survives a restart? | [State store](../src/state_aware_runtime/state_store.py) and [recovery](../src/state_aware_runtime/recovery.py) |
-| What happened before an error? | [Lineage](../src/state_aware_runtime/lineage.py) |
-| Where are the API and dashboard defined? | [FastAPI server](../src/state_aware_runtime/server/) and [deployment files](../deploy/) |
+| What starts the demo? | [CLI](../research/sadr/src/state_aware_runtime/cli.py) and [example agent](../examples/demo_run.py) |
+| What actions are allowed? | [Contracts](../research/sadr/src/state_aware_runtime/contracts.py) and [firewall](../research/sadr/src/state_aware_runtime/firewall.py) |
+| What state survives a restart? | [State store](../research/sadr/src/state_aware_runtime/state_store.py) and [recovery](../research/sadr/src/state_aware_runtime/recovery.py) |
+| What happened before an error? | [Lineage](../research/sadr/src/state_aware_runtime/lineage.py) |
+| Where are the API and dashboard defined? | [FastAPI server](../research/sadr/src/state_aware_runtime/server/) and [deployment files](../deploy/) |
 
 ## Try a persistent fault
 

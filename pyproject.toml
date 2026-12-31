@@ -54,9 +54,13 @@ verisense = "state_aware_runtime.cli:main"
 sadr = "state_aware_runtime.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["research/sadr/src"]
+
+[tool.setuptools.package-data]
+"state_aware_runtime.server" = ["static/*.html"]
 
 [tool.pytest.ini_options]
+pythonpath = ["research/sadr/src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 filterwarnings = [

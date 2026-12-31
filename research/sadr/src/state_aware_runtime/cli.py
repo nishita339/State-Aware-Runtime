@@ -184,7 +184,7 @@ def main() -> None:
 
 @click.group() if click else lambda f: f  # type: ignore
 def cli() -> None:
-    """State-Aware Durable Runtime (SADR) for Long-Horizon AI Agents."""
+    """VeriSense AI — State-Aware Durable Runtime (SADR)."""
     pass
 
 
@@ -227,7 +227,7 @@ if click:
         tool_executor = DemoToolExecutor(config.workspace_dir)
 
         click.echo(f"\n{'='*60}")
-        click.echo(f"  State-Aware Durable Runtime — Demo")
+        click.echo(f"  VeriSense AI — Runtime demo")
         click.echo(f"  Objective: {objective}")
         click.echo(f"{'='*60}\n")
 
@@ -303,7 +303,7 @@ def _run_without_click() -> None:
     setup_logging("INFO")
 
     print("\n" + "="*60)
-    print("  State-Aware Durable Runtime — Demo (no click)")
+    print("  VeriSense AI — Runtime demo (no click)")
     print("="*60 + "\n")
 
     config = RuntimeConfig(

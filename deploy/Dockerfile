@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml README.md ./
-COPY src/ ./src/
+COPY research/sadr/src/ ./research/sadr/src/
 
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir . && \
@@ -26,7 +26,6 @@ RUN groupadd -r sadr && useradd -r -g sadr -s /bin/false sadr
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-COPY src/ ./src/
 COPY pyproject.toml README.md ./
 
 # Create data directories with appropriate permissions

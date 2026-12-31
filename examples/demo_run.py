@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 # Add src to path for direct execution
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "research" / "sadr" / "src"))
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
