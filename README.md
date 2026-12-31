@@ -4,7 +4,7 @@
 
 VeriSense AI ranks workflow outputs for verification when a failed refresh leaves the system working with old data. It compares simple rules with a learned risk model, then measures how many wrong decisions each strategy catches under the same check budget.
 
-[Try the simulator](web/README.md) · [Read the manuscript](research/sadr/manuscript/SADR-Manuscript.pdf) · [Explore the evidence](research/sadr/manuscript/evidence/) · [Run the runtime](docs/runtime.md) · [Reproduce the study](research/sadr/docs/REPRODUCE.md)
+[Open live demo](https://nishita339.github.io/VeriSense-AI/) · [Simulator guide](web/README.md) · [Read the manuscript](research/sadr/manuscript/SADR-Manuscript.pdf) · [Explore the evidence](research/sadr/manuscript/evidence/) · [Run the runtime](docs/runtime.md) · [Reproduce the study](research/sadr/docs/REPRODUCE.md)
 
 ## Why a stale reading can still be right
 
@@ -19,7 +19,9 @@ Both cached readings have the same age. Only one decision is wrong. Replaying th
 
 ## Try it in your browser
 
-Download the repository ZIP from **Code → Download ZIP**, extract it, and open **`web/index.html`**. The demo runs locally without Python, a GPU, or an API key.
+[Launch VeriSense AI](https://nishita339.github.io/VeriSense-AI/) in your browser. No sign-in is required.
+
+For offline use, download the repository ZIP from **Code → Download ZIP**, extract it, and open **`web/index.html`**. The demo runs locally without Python, a GPU, or an API key.
 
 1. Choose **Run model** with **Brief misses**, schedule **27001** and a **5%** budget.
 2. Compare **ML model** with **Threshold**. They catch 69 and 74 of the same 105 errors, respectively, using 449 checks each.
