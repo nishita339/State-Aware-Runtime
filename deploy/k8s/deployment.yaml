@@ -1,21 +1,21 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: sadr-system
+  name: verisense-system
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: sadr-api-deployment
-  namespace: sadr-system
+  name: verisense-api-deployment
+  namespace: verisense-system
   labels:
-    app: sadr-api
+    app: verisense-api
     tier: runtime
 spec:
   replicas: 5
   selector:
     matchLabels:
-      app: sadr-api
+      app: verisense-api
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -24,25 +24,25 @@ spec:
   template:
     metadata:
       labels:
-        app: sadr-api
+        app: verisense-api
     spec:
       containers:
-        - name: sadr-api
-          image: ghcr.io/state-aware-runtime/sadr-api:latest
+        - name: verisense-api
+          image: ghcr.io/state-aware-runtime/verisense-api:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
               name: http
           env:
-            - name: SADR_HOST
+            - name: VERISENSE_HOST
               value: "0.0.0.0"
-            - name: SADR_PORT
+            - name: VERISENSE_PORT
               value: "8000"
-            - name: SADR_WORKERS
+            - name: VERISENSE_WORKERS
               value: "4"
-            - name: SADR_REDIS_URL
-              value: "redis://sadr-redis-service.sadr-system.svc.cluster.local:6379/0"
-            - name: SADR_USE_REDIS
+            - name: VERISENSE_REDIS_URL
+              value: "redis://verisense-redis-service.verisense-system.svc.cluster.local:6379/0"
+            - name: VERISENSE_USE_REDIS
               value: "true"
           resources:
             requests:
@@ -67,8 +67,8 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: sadr-api-service
-  namespace: sadr-system
+  name: verisense-api-service
+  namespace: verisense-system
 spec:
   type: ClusterIP
   ports:
@@ -76,18 +76,18 @@ spec:
       targetPort: 8000
       name: http
   selector:
-    app: sadr-api
+    app: verisense-api
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: sadr-api-hpa
-  namespace: sadr-system
+  name: verisense-api-hpa
+  namespace: verisense-system
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: sadr-api-deployment
+    name: verisense-api-deployment
   minReplicas: 5
   maxReplicas: 100
   metrics:
@@ -107,22 +107,22 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: sadr-api-ingress
-  namespace: sadr-system
+  name: verisense-api-ingress
+  namespace: verisense-system
   annotations:
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    nginx.ingress.kubernetes.io/websocket-services: "sadr-api-service"
+    nginx.ingress.kubernetes.io/websocket-services: "verisense-api-service"
 spec:
   rules:
-    - host: api.sadr.runtime.ai
+    - host: api.verisense.runtime.ai
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: sadr-api-service
+                name: verisense-api-service
                 port:
                   number: 8000

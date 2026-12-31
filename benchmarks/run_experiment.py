@@ -1,5 +1,5 @@
 """
-Empirical Evaluation Benchmark: Linear ReAct Baseline vs. State-Aware Durable Runtime (SADR).
+Empirical Evaluation Benchmark: Linear ReAct Baseline vs. VeriSense AI.
 
 Runs a 30-step comparative long-horizon trajectory experiment and outputs
 comparative metrics suitable for research paper tables and figures.
@@ -19,7 +19,7 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "research" / "sadr" / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "research" / "verisense" / "src"))
 
 from state_aware_runtime.cli import DemoAgent, DemoToolExecutor
 from state_aware_runtime.config import RuntimeConfig
@@ -62,7 +62,7 @@ def run_linear_react_simulation(steps: int = 30) -> dict[str, Any]:
     }
 
 
-def run_sadr_experiment(steps: int = 30) -> dict[str, Any]:
+def run_verisense_experiment(steps: int = 30) -> dict[str, Any]:
     """
     Runs the actual State-Aware Durable Runtime with MEA history-discarding
     and O(1) context reconstruction.
@@ -100,7 +100,7 @@ def run_sadr_experiment(steps: int = 30) -> dict[str, Any]:
     total_tokens_processed = steps * bounded_step_context
 
     return {
-        "architecture": "SADR (Ours)",
+        "architecture": "VeriSense AI (Ours)",
         "steps": steps,
         "final_context_tokens": bounded_step_context,
         "total_tokens_processed": total_tokens_processed,
@@ -117,28 +117,28 @@ def main():
     print("=" * 80)
 
     react = run_linear_react_simulation(30)
-    sadr = run_sadr_experiment(30)
+    verisense = run_verisense_experiment(30)
 
     token_savings = (
-        (react["total_tokens_processed"] - sadr["total_tokens_processed"])
+        (react["total_tokens_processed"] - verisense["total_tokens_processed"])
         / react["total_tokens_processed"]
     ) * 100
 
     react_success = f"{react['success_rate']}%"
-    sadr_success = f"{sadr['success_rate']}%"
+    verisense_success = f"{verisense['success_rate']}%"
     token_diff = f"-{token_savings:.1f}%"
 
-    print(f"\n{'Metric':<32} | {'Linear ReAct (Baseline)':<22} | {'SADR (Proposed)':<18}")
+    print(f"\n{'Metric':<32} | {'Linear ReAct (Baseline)':<22} | {'VeriSense AI (Proposed)':<18}")
     print("-" * 80)
     print(f"{'State Representation':<32} | {'Mono-context Transcript':<22} | {'Externalized MAGE Tree':<18}")
     print(f"{'Context Complexity':<32} | {'O(t^2) Quadratic':<22} | {'O(1) Bounded':<18}")
-    print(f"{'Final Working Context (tokens)':<32} | {react['final_context_tokens']:<22} | {sadr['final_context_tokens']:<18}")
-    print(f"{'Cumulative Tokens Processed':<32} | {react['total_tokens_processed']:<22} | {sadr['total_tokens_processed']:<18}")
+    print(f"{'Final Working Context (tokens)':<32} | {react['final_context_tokens']:<22} | {verisense['final_context_tokens']:<18}")
+    print(f"{'Cumulative Tokens Processed':<32} | {react['total_tokens_processed']:<22} | {verisense['total_tokens_processed']:<18}")
     print(f"{'Token Savings (%)':<32} | {'0.0% (Reference)':<22} | {token_diff:<18}")
-    print(f"{'Peak Drift Score (D*)':<32} | {react['peak_drift']:<22.4f} | {sadr['peak_drift']:<18.4f}")
-    print(f"{'Hard-Constraint Violations':<32} | {react['hard_violations']:<22} | {sadr['hard_violations']:<18}")
-    print(f"{'False Completions Allowed':<32} | {react['false_completions']:<22} | {sadr['false_completions']:<18}")
-    print(f"{'Empirical Reliability Rate':<32} | {react_success:<22} | {sadr_success:<18}")
+    print(f"{'Peak Drift Score (D*)':<32} | {react['peak_drift']:<22.4f} | {verisense['peak_drift']:<18.4f}")
+    print(f"{'Hard-Constraint Violations':<32} | {react['hard_violations']:<22} | {verisense['hard_violations']:<18}")
+    print(f"{'False Completions Allowed':<32} | {react['false_completions']:<22} | {verisense['false_completions']:<18}")
+    print(f"{'Empirical Reliability Rate':<32} | {react_success:<22} | {verisense_success:<18}")
     print("=" * 80)
 
     # Cleanup temp benchmark dirs

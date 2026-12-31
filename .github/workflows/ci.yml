@@ -58,4 +58,4 @@ jobs:
           context: .
           file: deploy/Dockerfile
           push: false
-          tags: sadr-api:latest
+          tags: verisense-api:latest

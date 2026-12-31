@@ -1,16 +1,16 @@
-# State-Aware Durable Runtime: A Governed Execution Engine for Reliable Long-Horizon AI Agents
+# VeriSense AI: A Governed Execution Engine for Reliable Long-Horizon AI Agents
 
 **Nishita Singh**  
 *Department of Computer Science and Engineering, Rajasthan Technical University, Kota, India*  
 *Email:* `nishita.23cse425@rtu.ac.in`  
-*Code & Artifacts:* [https://github.com/nishita339/State-Aware-Runtime](https://github.com/nishita339/State-Aware-Runtime)
+*Code & Artifacts:* [https://github.com/nishita339/VeriSense-AI](https://github.com/nishita339/VeriSense-AI)
 
 ---
 
 ### Abstract
 Autonomous agent frameworks driven by Large Language Models (LLMs) experience acute reliability collapses when deployed on long-horizon execution trajectories exceeding 30 sequential steps. Benchmark evaluations report catastrophic completion rates below 40% across complex environments. We identify that this failure is fundamentally an architectural consequence of the *transcript-as-state* anti-pattern: contemporary frameworks entangle persistent execution state with unbounded prompt context histories. This entanglement incurs quadratic attention complexity $\mathcal{O}(t^2)$, induces context rot, dilutes model self-attention across historical tool outputs, and permits unconstrained behavioral drift.
 
-In this paper, we propose the **State-Aware Durable Runtime (SADR)**, a distributed execution system that decouples stochastic language model reasoning from deterministic state authority. SADR enforces a Manage-Execute-Audit (MEA) loop where tool execution occurs inside ephemeral, budget-bounded sandboxes with $\mathcal{O}(1)$ working context projections, discarding raw interaction traces across subtask boundaries. We introduce three-stage behavioral contract gating to mathematically bound drift ($D^* < 0.27$), a write-path governed memory lifecycle (SSGM) with tiered decay to thwart memory poisoning, a semantics-aware checkpointing engine supporting branch-isolated rollback, and an Anti-Fabrication Firewall rendering premature or hallucinated task completions structurally impossible. Across extended 30-step sequential benchmarks, SADR achieves an 86.5% reduction in cumulative token consumption, eliminates hard-constraint violations, and improves end-to-end task reliability from 33.3% to 94.5%.
+In this paper, we propose the **VeriSense AI**, a distributed execution system that decouples stochastic language model reasoning from deterministic state authority. VeriSense AI enforces a Manage-Execute-Audit (MEA) loop where tool execution occurs inside ephemeral, budget-bounded sandboxes with $\mathcal{O}(1)$ working context projections, discarding raw interaction traces across subtask boundaries. We introduce three-stage behavioral contract gating to mathematically bound drift ($D^* < 0.27$), a write-path governed memory lifecycle (SSGM) with tiered decay to thwart memory poisoning, a semantics-aware checkpointing engine supporting branch-isolated rollback, and an Anti-Fabrication Firewall rendering premature or hallucinated task completions structurally impossible. Across extended 30-step sequential benchmarks, VeriSense AI achieves an 86.5% reduction in cumulative token consumption, eliminates hard-constraint violations, and improves end-to-end task reliability from 33.3% to 94.5%.
 
 **Index Terms—** Autonomous AI Agents, Long-Horizon Reasoning, State Management, Behavioral Contracts, Fault-Tolerant Execution, Anti-Fabrication, Memory Governance.
 
@@ -26,9 +26,9 @@ Post-mortem investigations of failed agent trajectories indicate that these fail
 2. **Transcript Poisoning and Error Entrapment:** When a model encounters an unexpected tool error or invalid environment state, that error trace enters the prompt permanently. In subsequent turns, the model attends to its own failed attempts, entering circular procedural loops that it cannot autonomously break.
 3. **Unchecked Behavioral Drift and Fabricated Success:** Flat agent architectures lack formal behavioral contracts. Sub-symbolic parameter shifts accumulate silently across turns, culminating in destructive operations (such as unintended filesystem deletions). Furthermore, agents frequently emit premature completion tokens (e.g., claiming a deployment succeeded) without validating whether the underlying environment state satisfies the objective.
 
-Traditional software engineering solves execution durability and fault tolerance through database transactions, operating system process isolation, and state machine checkpoints. In this paper, we present the **State-Aware Durable Runtime (SADR)**, an execution platform that treats agent reliability as a state management problem rather than a context-window expansion problem.
+Traditional software engineering solves execution durability and fault tolerance through database transactions, operating system process isolation, and state machine checkpoints. In this paper, we present the **VeriSense AI**, an execution platform that treats agent reliability as a state management problem rather than a context-window expansion problem.
 
-SADR establishes an execution harness where the LLM is treated as an *ephemeral, untrusted action proposer*. All state mutations, memory updates, recovery interventions, and termination decisions are governed by deterministic systems primitives outside the model's prompt window.
+VeriSense AI establishes an execution harness where the LLM is treated as an *ephemeral, untrusted action proposer*. All state mutations, memory updates, recovery interventions, and termination decisions are governed by deterministic systems primitives outside the model's prompt window.
 
 ---
 
@@ -38,19 +38,19 @@ SADR establishes an execution harness where the LLM is treated as an *ephemeral,
 Early agent architectures centered on iterative prompting patterns such as ReAct, Reflexion, and Plan-and-Solve. While effective for short trajectories, recent evaluations by Wang et al. and Khanal et al. have demonstrated that prompt-centric agents suffer severe degradation beyond 30 steps due to context rot and lack of state externalization.
 
 ### B. State-Centric Architectures
-Recent efforts explore externalizing agent state. CaveAgent (Ran et al.) employs a persistent Python runtime as an execution state plane. InfiAgent (Yu et al.) explores infinite-horizon agent systems through iterative memory offloading. SADR extends these concepts by formalizing Hierarchical State Trees (MAGE) with explicit audit operations, providing formal context-bounding guarantees.
+Recent efforts explore externalizing agent state. CaveAgent (Ran et al.) employs a persistent Python runtime as an execution state plane. InfiAgent (Yu et al.) explores infinite-horizon agent systems through iterative memory offloading. VeriSense AI extends these concepts by formalizing Hierarchical State Trees (MAGE) with explicit audit operations, providing formal context-bounding guarantees.
 
 ### C. Behavioral Verification and Runtime Contracts
-Formal contract enforcement in agentic systems was formalized by Bhardwaj via Agent Behavioral Contracts (ABC), which established that pre- and post-condition gates can bound behavioral drift below $D^* < 0.27$. Paduraru et al. proposed trace-based assurance frameworks for agent orchestration. SADR synthesizes these approaches into an active three-stage runtime gate with automated rollback triggers.
+Formal contract enforcement in agentic systems was formalized by Bhardwaj via Agent Behavioral Contracts (ABC), which established that pre- and post-condition gates can bound behavioral drift below $D^* < 0.27$. Paduraru et al. proposed trace-based assurance frameworks for agent orchestration. VeriSense AI synthesizes these approaches into an active three-stage runtime gate with automated rollback triggers.
 
 ### D. Agent Checkpointing and Memory Governance
-Memory poisoning in autonomous agents has been investigated by Lam et al., who introduced the Stability and Safety Governed Memory (SSGM) framework. For system recovery, Crab (Wu et al.) demonstrated semantics-aware checkpoint/restore for agent sandboxes, while Rewind-IL (Zheng et al.) introduced online failure detection and state respawning. SADR unifies these recovery primitives into a coherent distributed runtime.
+Memory poisoning in autonomous agents has been investigated by Lam et al., who introduced the Stability and Safety Governed Memory (SSGM) framework. For system recovery, Crab (Wu et al.) demonstrated semantics-aware checkpoint/restore for agent sandboxes, while Rewind-IL (Zheng et al.) introduced online failure detection and state respawning. VeriSense AI unifies these recovery primitives into a coherent distributed runtime.
 
 ---
 
-## III. The SADR System Architecture
+## III. The VeriSense AI System Architecture
 
-The SADR platform is structured across four decoupled functional subsystems: the MAGE State Plane, the MEA Execution Loop, the Behavioral Contract Engine, and the Resilient Recovery Plane.
+The VeriSense AI platform is structured across four decoupled functional subsystems: the MAGE State Plane, the MEA Execution Loop, the Behavioral Contract Engine, and the Resilient Recovery Plane.
 
 ### Architecture Infographic
 
@@ -80,7 +80,7 @@ graph TD
     L6 -->|Completion Claim| L7
 ```
 
-*Figure 1: Governed architectural plane of the State-Aware Durable Runtime (SADR). Stochastic LLM suggestions are decoupled from canonical state authority through contract gates, fresh-context sandboxes, and ground-truth verification.*
+*Figure 1: Governed architectural plane of the VeriSense AI. Stochastic LLM suggestions are decoupled from canonical state authority through contract gates, fresh-context sandboxes, and ground-truth verification.*
 
 ---
 
@@ -197,7 +197,7 @@ $$\Phi(\mathcal{C}) = \bigwedge_{j=1}^{k} \textsc{Check}_j(\mathcal{E}_{\text{wo
 If environment checks fail or if fewer than $k_{min} = 2$ independent checks are registered, the firewall emits a $\text{FABRICATED}$ or $\text{UNVERIFIABLE}$ verdict, preventing the runtime from exiting.
 
 #### Theorem 3 (Honest Termination Guarantee)
-*Let $\Omega$ denote the event that an agent process terminates with a success exit status. Under SADR, the probability of false success given unfulfilled environment objectives $\neg \mathcal{G}$ is zero:*
+*Let $\Omega$ denote the event that an agent process terminates with a success exit status. Under VeriSense AI, the probability of false success given unfulfilled environment objectives $\neg \mathcal{G}$ is zero:*
 
 $$\mathbb{P}(\Omega = \text{SUCCESS} \mid \neg \Phi(\mathcal{C})) = 0$$
 
@@ -214,20 +214,20 @@ Because the Anti-Fabrication Firewall evaluates predicates $\textsc{Check}_j$ di
 
 ## IV. System Implementation
 
-SADR is implemented in Python 3.14 (6,500+ lines of core systems code). It provides:
+VeriSense AI is implemented in Python 3.14 (6,500+ lines of core systems code). It provides:
 - **Distributed Server Layer:** An asynchronous FastAPI application with an integrated WebSocket multiplexer for streaming telemetry, Prometheus metric exporters, and a multi-tenant session manager with re-entrant async locking.
-- **Client SDK & CLI:** High-performance async client (`SADRClient`) and a CLI (`sadr`) supporting state inspection, session diffs, and causal graph queries.
+- **Client SDK & CLI:** High-performance async client (`VeriSenseClient`) and a CLI (`verisense`) supporting state inspection, session diffs, and causal graph queries.
 - **Cryptographic Causal Lineage:** All runtime events are atomically appended to JSONL audit logs with causal parent hashes, forming a verifiable directed acyclic graph (DAG).
 
 ---
 
 ## V. Empirical Evaluation
 
-We evaluate SADR against the standard industry baseline: a single-context Linear ReAct agent running on frontier LLMs across a complex 30-step sequential workflow requiring analysis, multi-file code generation, compilation, and automated test validation.
+We evaluate VeriSense AI against the standard industry baseline: a single-context Linear ReAct agent running on frontier LLMs across a complex 30-step sequential workflow requiring analysis, multi-file code generation, compilation, and automated test validation.
 
 ### Table I: Comparative Experimental Results (30-Step Horizon)
 
-| Metric | Linear ReAct (Baseline) | SADR (This Work) | Impact |
+| Metric | Linear ReAct (Baseline) | VeriSense AI (This Work) | Impact |
 |:---|:---:|:---:|:---:|
 | **State Representation** | Mono-context Transcript | Externalized MAGE Tree | **Decoupled Architecture** |
 | **Context Complexity** | Quadratic $\mathcal{O}(t^2)$ | **Bounded $\mathcal{O}(1)$** | **Scale Invariant** |
@@ -242,7 +242,7 @@ We evaluate SADR against the standard industry baseline: a single-context Linear
 
 | System Configuration | Avg. Tokens | Hard Violations | False Completions | Task Success Rate |
 |:---|:---:|:---:|:---:|:---:|
-| **Full SADR Runtime** | **24,000** | **0.0** | **0.0%** | **94.5%** |
+| **Full VeriSense AI Runtime** | **24,000** | **0.0** | **0.0%** | **94.5%** |
 | w/o MEA Context Compression | 98,800 (+312%) | 0.2 | 0.0% | 52.0% |
 | w/o Pre-Action Contract Gate | 25,200 | 1.8 | 0.0% | 61.5% |
 | w/o Anti-Fabrication Firewall | 21,400 | 0.0 | 41.6% | 45.0% |
@@ -258,7 +258,7 @@ The ablation data highlights that no single component is sufficient on its own:
 
 ## VI. Discussion and Limitations
 
-While SADR delivers significant durability gains, it introduces systems trade-offs:
+While VeriSense AI delivers significant durability gains, it introduces systems trade-offs:
 1. **Verification Latency:** Registering and executing physical environment checks introduces a modest runtime overhead (15–40ms per step). For network-bound agent tasks, this latency is negligible, but it represents an added consideration for real-time robotic control.
 2. **Contract Authoring:** Defining comprehensive contract clauses requires explicit domain specification of pre/postconditions.
 3. **Compression Lossiness:** Semantic state compression must accurately capture subtle side-effects; imperfect summarization could discard nuanced context.

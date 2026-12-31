@@ -51,16 +51,15 @@ llm = [
 
 [project.scripts]
 verisense = "state_aware_runtime.cli:main"
-sadr = "state_aware_runtime.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["research/sadr/src"]
+where = ["research/verisense/src"]
 
 [tool.setuptools.package-data]
 "state_aware_runtime.server" = ["static/*.html"]
 
 [tool.pytest.ini_options]
-pythonpath = ["research/sadr/src"]
+pythonpath = ["research/verisense/src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 filterwarnings = [

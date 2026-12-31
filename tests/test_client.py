@@ -1,5 +1,5 @@
 """
-Tests for SADR Python Client SDK and Web Dashboard.
+Tests for VeriSense AI Python Client SDK and Web Dashboard.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
 
-from state_aware_runtime.client import SADRClient
+from state_aware_runtime.client import VeriSenseClient
 from state_aware_runtime.server.app import app
 
 
@@ -31,11 +31,11 @@ def test_dashboard_endpoint(client: TestClient):
 
 @pytest.mark.asyncio
 async def test_client_sdk_full_flow():
-    """Test SADRClient interacting with the runtime server asynchronously."""
+    """Test VeriSenseClient interacting with the runtime server asynchronously."""
     # Using httpx ASGITransport for in-memory FastAPI testing
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as http_client:
-        client_sdk = SADRClient(base_url="http://testserver")
+        client_sdk = VeriSenseClient(base_url="http://testserver")
         client_sdk._http_client = http_client
 
         # 1. Health

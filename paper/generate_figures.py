@@ -1,5 +1,5 @@
 """
-Generate Publication-Quality Figures (300 DPI) for SADR Research Paper.
+Generate Publication-Quality Figures (300 DPI) for VeriSense AI Research Paper.
 
 HIGH-VISIBILITY CONFIGURATION:
 - Large bold labels and titles (12pt-15pt)
@@ -46,16 +46,16 @@ def generate_figure1_context_scaling():
     step_tokens = 350
     react_context = base_prompt + (steps * step_tokens)
     
-    # SADR: History discarded at subtask boundaries -> O(1) bounded context
-    sadr_context = np.full_like(steps, 800)
+    # VeriSense AI: History discarded at subtask boundaries -> O(1) bounded context
+    verisense_context = np.full_like(steps, 800)
 
     fig, ax1 = plt.subplots(figsize=(8, 5.2))
 
     color_react = "#dc2626"
-    color_sadr = "#1d4ed8"
+    color_verisense = "#1d4ed8"
 
     ax1.plot(steps, react_context, label="Linear ReAct (Mono-context Baseline)", color=color_react, linewidth=3.0, linestyle="-")
-    ax1.plot(steps, sadr_context, label="SADR (State-Aware Durable Runtime)", color=color_sadr, linewidth=3.2, linestyle="--")
+    ax1.plot(steps, verisense_context, label="VeriSense AI (State-Aware Durable Runtime)", color=color_verisense, linewidth=3.2, linestyle="--")
 
     ax1.set_xlabel("Execution Horizon (Sequential Tool Steps)", fontweight="heavy", labelpad=8)
     ax1.set_ylabel("Active Working Context Size (Tokens)", fontweight="heavy", labelpad=8)
@@ -103,20 +103,20 @@ def generate_figure2_drift_control():
     # ReAct: Drift accumulates monotonically beyond safe boundary
     react_drift = np.clip(0.01 + (steps * 0.007) + np.random.normal(0, 0.015, len(steps)), 0, 0.55)
 
-    # SADR: Drift monitored via ABC sliding window, resets on contract gate & rollback
-    sadr_drift = np.zeros_like(steps, dtype=float)
+    # VeriSense AI: Drift monitored via ABC sliding window, resets on contract gate & rollback
+    verisense_drift = np.zeros_like(steps, dtype=float)
     current_val = 0.02
     for i in range(len(steps)):
         current_val += np.random.normal(0.003, 0.01)
         current_val = max(0.01, current_val)
         if current_val >= 0.22:
             current_val = 0.04
-        sadr_drift[i] = current_val
+        verisense_drift[i] = current_val
 
     fig, ax = plt.subplots(figsize=(8, 5.2))
 
     ax.plot(steps, react_drift, label="Unconstrained Baseline Drift", color="#ea580c", linewidth=2.8)
-    ax.plot(steps, sadr_drift, label="SADR Governed Trajectory", color="#16a34a", linewidth=3.2)
+    ax.plot(steps, verisense_drift, label="VeriSense AI Governed Trajectory", color="#16a34a", linewidth=3.2)
 
     # Hard threshold line
     ax.axhline(y=0.27, color="#dc2626", linestyle="--", linewidth=2.4, label=r"Safe Drift Boundary ($D^* = 0.27$)")

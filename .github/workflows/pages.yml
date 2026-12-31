@@ -5,9 +5,9 @@ on:
     branches: [main]
     paths:
       - 'web/**'
-      - 'research/sadr/SADR-Lab.html'
-      - 'research/sadr/manuscript/SADR-Manuscript.pdf'
-      - 'research/sadr/manuscript/evidence/uci_per_seed.csv'
+      - 'research/verisense/VeriSense-Lab.html'
+      - 'research/verisense/manuscript/VeriSense-Manuscript.pdf'
+      - 'research/verisense/manuscript/evidence/uci_per_seed.csv'
       - '.github/workflows/pages.yml'
 permissions:
   contents: read
@@ -30,9 +30,9 @@ jobs:
         run: |
           mkdir _site
           cp web/{styles.css,app.js,data.js,engine.js} LICENSE _site/
-          cp research/sadr/manuscript/SADR-Manuscript.pdf _site/study.pdf
-          sed 's|<body>|<body><a href="./index.html" style="display:block;padding:12px;background:white;color:#006958;text-align:center">Return to VeriSense AI</a>|' research/sadr/SADR-Lab.html > _site/recovery.html
-          sed -e 's|../research/sadr/SADR-Lab.html|recovery.html|g' -e 's|../research/sadr/manuscript/SADR-Manuscript.pdf|study.pdf|g' web/index.html > _site/index.html
+          cp research/verisense/manuscript/VeriSense-Manuscript.pdf _site/study.pdf
+          sed 's|<body>|<body><a href="./index.html" style="display:block;padding:12px;background:white;color:#006958;text-align:center">Return to VeriSense AI</a>|' research/verisense/VeriSense-Lab.html > _site/recovery.html
+          sed -e 's|../research/verisense/VeriSense-Lab.html|recovery.html|g' -e 's|../research/verisense/manuscript/VeriSense-Manuscript.pdf|study.pdf|g' web/index.html > _site/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

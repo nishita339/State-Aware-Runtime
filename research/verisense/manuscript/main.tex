@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=9mm,footskip=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{booktabs,array,tabularx,graphicx,xcolor,fancyhdr,titlesec,amsmath}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{grayblue}{HTML}{496078}
+\definecolor{tint}{HTML}{EBF5F2}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Which Stale Outputs Should a Runtime Check?},pdfauthor={Nishita Singh}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\small\bfseries\color{sea} VeriSense AI\quad /\quad SYSTEMS STUDY}
+\rhead{\small\sffamily\color{grayblue}Research manuscript \quad 31 December 2026}
+\lfoot{\small\sffamily\color{grayblue}Nishita Singh \quad / \quad Rajasthan Technical University, Kota}
+\rfoot{\sffamily\color{sea}\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sea}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{ink}}{\color{sea}\thesection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\subcap}[1]{{\small\sffamily\color{grayblue}#1\par}}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\par\endgroup}
+\begin{document}
+\raggedbottom
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont\raggedright Which Stale Outputs Should\\a Runtime Check?\par}
+{\large\sffamily\color{sea}Budget sharing across workflows and ranking on two sensor traces\par}
+\medskip
+\textbf{Nishita Singh}\\
+Computer Science and Engineering, Rajasthan Technical University, Kota, India
+\section*{Abstract}
+A calculation can agree with its cached inputs and still give the wrong answer for the current source. We study two decisions under a fixed verification budget. First, on 4,500 synthetic outputs, we hold a learned ranking fixed and let six runs share 60 checks. Sharing increased recall from 67.02\% to 83.07\% across 567 errors, but sensor errors caught fell from 18 to 14 out of 26. Second, we hold the allocation rule fixed and compare six rankings on 282,866 later readings from the Intel Lab trace. We simulate refresh failures under ten schedules per profile. At a 1\% budget, prioritizing stale readings near an alert threshold caught 55.78\% of errors under brief failures and 38.95\% under bursty failures. A hybrid ranking caught 51.16\% and 36.92\%, respectively, exceeding the transferred model alone in both cases. On a second trace of 8,991 hourly readings, threshold ranking led under brief failures. Under bursty failures, the learned and hybrid rankings each caught 207 of 2,592 errors, compared with 194 for threshold ranking. The preferred ranking therefore depended on the trace and failure pattern.
+
+\subcap{Keywords \quad stale data \enspace / \enspace verification budgets \enspace / \enspace error ranking \enspace / \enspace recovery}
+\section{Introduction}
+Suppose a cached sensor reports 36\,$^\circ$C after the temperature has dropped to 35\,$^\circ$C. A program that raises a heat flag above 35\,$^\circ$C will consistently raise the wrong flag if it replays the cached value. A receipt can confirm that a stored output matches the original computation. Determining whether it matched the source at that instant requires different evidence.
+
+A strict quota makes verification predictable. It can also leave a reviewer with spare capacity in a quiet run while a second run contains more errors than its quota permits. Allowing transfers creates another risk. A frequent, high-error workload may absorb capacity from a less frequent but consequential error type.
+
+We study this tension using VeriSense AI. We separate the scoring model from the allocation rule, compare a trained ranker with a small lookup table, and measure how the distribution of checks changes across domains. The loss in sensor coverage motivates a second study using logged measurements. We transfer the synthetic model without refitting and compare it with a rule based on distance to the alert boundary.
+
+\note{\lead{Research questions}How does sharing checks affect pooled and domain-specific recall? Under a common batch quota, does combining learned and threshold rankings improve coverage over either ranking alone?}
+
+\newpage
+\section{Related work}
+\lead{Freshness and recovery}Age of information tracks timeliness \cite{age}. Age of incorrect information relates elapsed time to a mismatch \cite{aoii}. We count incorrect task outputs. A long outage can produce many errors or none. Lineage can reconstruct lost data \cite{rdd}, including a calculation based on an obsolete input.
+
+\lead{Costs and outputs}Prior work trades sensor query cost against quality \cite{sense} and samples stale views to estimate aggregates \cite{svc}. We ask which individual results warrant a check. Learning to defer studies delegation to experts \cite{defer,capacity}. Here each check costs one unit and reveals an exact historical verdict.
+
+\lead{Ranking}Selecting high-risk rows relates to precision at the top \cite{top}. Our quotas apply to disjoint runs in one selection set, a simpler setting than representation constraints on ranked prefixes \cite{rank}. With two complete lists, our rank sum is equivalent to Borda aggregation \cite{borda}. We evaluate how these established choices interact with workflow composition and threshold proximity.
+ 
+\section{System and decision model}
+At tick $t$, let $x_t$ be the current source pair and $\tilde{x}_t=x_{\tau(t)}$ the most recently delivered pair. A domain-specific tool $f_d$ emits $c_t=f_d(\tilde{x}_t)$. Its cache age is $a_t=t-\tau(t)$. The evaluation target is
+\[
+ y_t=\mathbf{1}\{c_t\ne f_d(x_t)\}.
+\]
+The score $s_t$ uses only visible features through tick $t$. Selection waits for a complete window. Let $I_r$ index the 50 events of run $r$, and $z_i$ indicate a check. In each six-run window we solve
+\[
+\max_{z_i\in\{0,1\}} \sum_i s_i z_i
+\qquad \text{subject to}\quad
+\sum_i z_i=60,\qquad L\leq\sum_{i\in I_r}z_i\leq U \quad \forall r .
+\]
+Fixed allocation sets $L=U=10$. Adaptive allocation sets $L=5$ and $U=15$. We maximize the sum of scores. Interpreting that sum as an expected error count would require reliable probability estimates across domains.
+
+\lead{Allocation procedure}Sort each run by decreasing score, breaking ties with a shared seeded permutation. Take its first $L$ entries. Pool entries ranked $L+1$ through $U$ across all runs and take the highest remaining $60-6L$ scores. For any feasible run count, replacing a lower-ranked selected item with a higher-ranked unselected item in the same run cannot decrease the objective. An optimum can therefore include all mandatory prefixes and exclude all ranks above the cap. The best remaining eligible scores complete the solution.
+
+\medskip
+\subcap{\textbf{Runtime architecture.} Data access at each stage of the evaluation.}
+{\small\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+Stage & Reads & Produces\\\midrule
+Tool execution & Cached pair and timestamp & Candidate and local receipt\\
+Ranking & Visible history and candidate & Score for each event\\
+Allocation & Scores and run membership & Frozen selection mask\\
+Verification & Selected events and source pairs & Flags for recomputation\\
+Offline audit & Original sources and saved decisions & Error counts and repair outcomes\\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\section{Workloads and experimental protocol}
+\lead{Source dynamics}We generate 100 source trajectories per domain with 50 ticks each. Each starts from two independent uniform integers within the bounds in Table~1. A trajectory draws a change probability from $\{0.20,0.45,0.80\}$ with equal probability. At each later tick, each coordinate independently changes with that probability. A change adds or subtracts a uniformly drawn positive integer up to the listed step size, clipping at the bounds.
+
+\subcap{\textbf{Table 1.} Synthetic tasks. Step sizes correspond to the two input columns.}
+\smallskip
+{\small\begin{tabularx}{\linewidth}{@{}l l l c X@{}}
+\toprule
+Domain & Input $a$ & Input $b$ & Steps & Output rule\\\midrule
+Sensor & 20--45\,$^\circ$C & 40--99\% RH & 2, 5 & $[a>35]+2[b\ge80]$\\
+Orders & 1--12 units & 100--5,000 cents & 1, 25 & $ab$ if $a<5$, else $\lfloor0.9ab\rfloor$\\
+Stock & 0--35 on hand & 1--35 requested & 3, 3 & $\max(0,b-a)$\\
+\bottomrule
+\end{tabularx}}
+\smallskip
+
+\lead{Delivery and splitting}Each trajectory has two runs, both initially fresh. The brief profile misses a refresh with probability 0.24 at every later tick. The bursty profile misses with probability 0.17 after success and 0.72 after a miss. A miss retains the last pair. Within each domain we assign 70 sources to training, 15 to validation and 15 to testing. Paired runs always travel together. This yields 21,000 training, 4,500 validation and 4,500 test events.
+
+\lead{Scoring}The twelve base inputs are three domain indicators, age, two cached coordinates, the candidate, two last observed absolute jumps and three five-tick counts of misses, reading changes and output changes. Four derived inputs encode distances to 35.5 and 79.5 for sensors, distance to 4.5 units for orders, and signed inventory balance for stock. Irrelevant derived features are zero.
+
+Five training folds grouped by source compared random forests and histogram gradient boosting, each with and without the derived inputs. Under fixed quotas, boosting with derived inputs selected 1,846 of 2,823 out-of-fold errors, the largest count. We retained that choice despite a one-error validation advantage for the augmented forest. The selected model used 120 iterations, learning rate 0.07, at most 15 leaves per tree, minimum 40 samples per leaf, $L_2=2$ and no early stopping.
+
+\lead{Comparison and uncertainty}Each primary window combines the same sorted source rank from each domain and both profiles. Secondary windows group three consecutive source IDs within a domain. We report pooled recall $\sum_i z_i y_i/\sum_i y_i$ and precision $\sum_i z_i y_i/\sum_i z_i$. We resampled 15 whole windows with replacement 10,000 times, using the same draws for each pair of policies and recomputing pooled recall differences. Intervals use the 2.5th and 97.5th percentiles. The model and grouping remain fixed.
+
+\lead{Reproducibility}The generator uses seed 7229. The evaluator uses NumPy's default generator with seed 1407229 for the shared tie permutation followed by random baseline scores. The bootstrap uses seed 1407230. The reference implementation uses scikit-learn 1.8.0. We saved the policy masks before reading held-out labels and checked the regenerated features against the stored rows. The analysis plan was local and was not publicly preregistered.
+
+\lead{Scope of inference}Validation experiments informed the bounds and the choice to compare sharing policies. The primary test contrast was fixed before test scoring. Comparisons against other rankers and the alternative grouping are secondary, without multiple-comparison adjustment. The random baseline uses a single draw.
+
+\newpage
+\section{Synthetic results}
+At the same 20\% budget, sharing raised recall by 16.05 percentage points (paired 95\% interval 12.80 to 19.27). The 90 test runs contained 567 incorrect outputs. Each policy selected exactly 900 of 4,500 candidates. Under mixed sharing, adaptive boosting gained 100 errors missed by fixed boosting and lost nine that fixed boosting caught. The net gain was positive in all 15 windows.
+
+\subcap{\textbf{Table 2.} Mixed-domain windows. Recall measures the share of all errors selected.}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Ranking and allocation & Caught & Missed & Recall & Precision\\\midrule
+Random, fixed &110&457&19.40\%&12.22\%\\
+Oldest first, fixed &372&195&65.61\%&41.33\%\\
+Oldest first, adaptive &397&170&70.02\%&44.11\%\\
+Domain--age lookup, fixed &374&193&65.96\%&41.56\%\\
+Domain--age lookup, adaptive &459&108&80.95\%&51.00\%\\
+Boosting, fixed &380&187&67.02\%&42.22\%\\
+\textbf{Boosting, adaptive} &\textbf{471}&\textbf{96}&\textbf{83.07\%}&\textbf{52.33\%}\\
+\bottomrule
+\end{tabular*}
+
+The lookup estimates $(e+1)/(n+2)$ from $e$ errors in $n$ training records for each domain and age bucket $0,1,2,3,4+$. Under adaptive allocation, boosting exceeded this lookup by 2.12 percentage points (95\% interval $-0.18$ to $5.00$). This interval includes zero. The evidence for a benefit from changing the quota is stronger than the evidence for choosing the more complex ranker.
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{recall.png}
+\end{center}
+\vspace{-2mm}
+\subcap{\textbf{Figure 1.} With separate domain budgets, adaptive boosting caught 421 errors, 41 more than fixed boosting (+7.23 points, 95\% interval 4.66 to 10.65). Both adaptive layouts use the same events.}
+
+\newpage
+\section{Allocation trade-offs and recovery}
+\lead{Where the checks went}Mixed sharing moved 85 checks away from sensors and 11 away from stock, giving orders 96 extra checks. Orders accounted for 336 of 567 errors. Gains of 68 order errors and 27 stock errors outweighed four fewer sensor errors in the pooled metric. A system that places a high cost on a missed alert could reasonably prefer the within-domain policy.
+
+\subcap{\textbf{Table 3.} Each policy cell reports checks / errors caught for the same model.}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Domain & Errors & Fixed & Mixed adaptive & Within-domain adaptive\\\midrule
+Sensor &26&300 / 18&215 / 14&300 / 24\\
+Orders &336&300 / 225&396 / 293&300 / 246\\
+Stock &205&300 / 137&289 / 164&300 / 151\\
+\bottomrule
+\end{tabular*}
+
+\lead{Historical correction}After freezing the selection masks, the simulator verified the 900 mixed adaptive selections against readings for the original ticks. The tool recomputed only the 471 flagged events, using one additional logical historical lookup per flag. Independent arithmetic grading found 471 corrected outputs, no new errors and 96 residual errors. The simulator materializes source trajectories for grading. This accounting excludes simulation and grading work. Exact recovery follows from access to the original source and a deterministic tool.
+
+\lead{Limitations}The generator makes every fresh-input calculation correct. Real deployments may have faulty tools, missing history, unequal verification costs and delays. The two delivery profiles reuse each source. Only 15 windows support the intervals, and there are just 26 sensor errors. The secondary analyses are descriptive, with no multiplicity correction. A separate guided Qwen3 run exercised tool dispatch. The held-out benchmark used scripted calculations and cannot establish language-model accuracy or autonomous planning ability.
+
+
+\section{Temporal study on logged readings}
+\lead{Data preparation}The Intel Berkeley Research Lab archive contains readings from a 54-sensor deployment \cite{intel}. Of 2,313,682 rows, we excluded 10,392 with sensor IDs outside 1--54, 299,084 with humidity outside 0--100\%, and 118,436 more under an exploratory indoor filter of 0--50\,$^\circ$C. The filter can change the frequency of extreme events. We retained 1,885,770 rows without interpolation.
+
+\lead{Chronology}We cut the ordered rows at 70\% and 85\%, keeping timestamp ties together. The first 1,320,039 rows served for exploratory analysis, 282,865 for validation and 282,866 for testing. The test covers 46 sensors from 18 March to 2 April 2004. Sensors can recur across partitions. A new segment starts at a split boundary, after a gap over 90 seconds or when the sensor epoch fails to advance by exactly one. Each segment begins fresh.
+
+\lead{What counts as an error}We apply the Table~1 sensor rule to the last delivered reading and compare it with the same rule on the concurrent logged reading. These labels measure the effect of simulated staleness. They cannot detect a miscalibrated sensor. The exploratory partition contained only 90 alert transitions within continuous segments, despite 902,856 comparable adjacent pairs.
+
+\newpage
+\section{Ranking under a fixed batch quota}
+For each schedule we simulate both delivery profiles from Table~1's sensor workload using shared uniform draws in sensor, segment and time order. The model receives only visible history. We restore chronological order across sensors and close batches of 100 outputs. At budget $b$ percent, a batch of size $m$ receives $\lfloor mb/100\rfloor$ checks. The final 66 rows receive none at 1\%. Every method uses 2,828 checks per schedule at that budget.
+
+\lead{Six rankings}Random uses a seeded permutation. Random stale prioritizes missed refreshes with random ties. Oldest first ranks by decreasing age. Threshold puts stale rows first in increasing order of $\min(|\tilde T-35|,|\widetilde{RH}-80|)$, mixing degrees and percentage points without scaling. ML ranks by the frozen boosting score, retaining the synthetic model's 35.5 and 79.5 margins for continuous readings. Hybrid orders by increasing $r_{\rm ML}+r_{\rm threshold}$ within each batch. All ties use the same permutation. Neither failure profile nor the current hidden reading enters these rules.
+
+\subcap{\textbf{Table 4.} Primary temporal test at 1\%. Each method used 28,280 checks per profile over ten schedules. Recall (R) and precision (P) are percentages. Counts are pooled error occurrences.}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Brief (649 errors)}&\multicolumn{3}{c}{Bursty (837 errors)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Caught & R & P & Caught & R & P\\\midrule
+Random &9&1.39&0.03&9&1.08&0.03\\
+Random stale &36&5.55&0.13&41&4.90&0.14\\
+Oldest first &37&5.70&0.13&38&4.54&0.13\\
+Threshold &362&\textbf{55.78}&1.28&326&\textbf{38.95}&1.15\\
+ML &307&47.30&1.09&279&33.33&0.99\\
+Hybrid &332&51.16&1.17&309&36.92&1.09\\
+\bottomrule
+\end{tabular*}
+\begin{center}
+\includegraphics[width=.94\linewidth,trim=12 10 14 95,clip]{recall_by_budget.pdf}
+\end{center}
+\subcap{\textbf{Figure 2.} Pooled recall by budget. At 20\%, all three leading methods caught every brief error. Threshold missed two bursty errors while ML and hybrid missed none.}
+
+\newpage
+\section{Paired comparisons and interpretation}
+\lead{Protocol}We used validation seeds 19001--19010. At 1\% during validation, ML caught 44 of 89 bursty errors and threshold caught 37. We then evaluated equal-weight rank fusion on those same validation schedules. Before test grading, we fixed the six methods, the 1\% primary budget and the two hybrid contrasts. Test seeds 21001--21010 generated the failure schedules. Adding 100000 to each seed generated the tie permutation. All test rankings were saved before grading. Budgets of 2, 5, 10 and 20\% are descriptive.
+
+\lead{Schedule sensitivity}For schedule $s$, let $H_s$ and $B_s$ be hybrid and comparator hits, and let $E_s$ be the number of errors. For each profile we estimated the paired recall difference in percentage points as
+\[
+ D=100\,\frac{\sum_s(H_s-B_s)}{\sum_s E_s}.
+\]
+After observing the test counts, we chose a paired percentile bootstrap. Each of 50,000 draws samples ten schedule indices with replacement and recomputes $D$ using the same indices for all methods (seed 22001). The 2.5th and 97.5th percentiles describe schedule variation conditional on this trace. We apply no multiplicity adjustment and make no population-level significance claim.
+
+\begin{center}
+\includegraphics[width=\linewidth,trim=12 66 12 106,clip]{primary_differences.pdf}
+\end{center}
+\subcap{\textbf{Figure 3.} Paired recall differences at 1\%. Each point pools ten schedules. The intervals exclude variation across sites, time periods and model fits.}
+
+\lead{Consistency across schedules}Under brief failures, hybrid lost to threshold in all ten schedules and beat ML in nine. Under bursty failures, hybrid beat threshold once, tied three times and lost six times. It beat ML eight times, tied once and lost once. The bursty advantage of ML over threshold on validation reversed on test. A policy chosen solely from that validation result would have missed 47 additional bursty errors on this test.
+
+\lead{Cost of a check}Threshold required about 78 checks per caught brief error and 87 per bursty error at 1\%. Low precision matters even with high recall. Raising the budget can bring recall close to saturation while requiring many more source queries.
+
+\newpage
+\section{External evaluation and local runtime costs}
+\lead{Transfer to an hourly trace}We applied the frozen model to temperature and relative humidity from the UCI Air Quality archive \cite{uci,devito}. We excluded invalid or duplicate timestamps, missing readings (including $-200$) and humidity outside 0--100\%. This left 8,991 hourly records from 10 March 2004 to 4 April 2005. We started a fresh cache after every gap, giving 17 segments. We used the entire trace for this exploratory follow-up, with the same alert rule, ranking methods, batch quotas and miss probabilities per observation. An hourly miss has a different duration from a missed Intel update.
+
+\subcap{\textbf{Table 5.} UCI error coverage at 1\%. Each method selected 89 rows per schedule. Across ten schedules (seeds 27001--27010), each profile received 890 checks. R and P denote recall and precision in percent.}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Brief (1,013 errors)}&\multicolumn{3}{c}{Bursty (2,592 errors)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Caught & R & P & Caught & R & P\\\midrule
+Random &11&1.09&1.24&26&1.00&2.92\\
+Random stale &44&4.34&4.94&64&2.47&7.19\\
+Oldest first &66&6.52&7.42&122&4.71&13.71\\
+Threshold &211&\textbf{20.83}&23.71&194&7.48&21.80\\
+ML &190&18.76&21.35&207&\textbf{7.99}&23.26\\
+Hybrid &207&20.43&23.26&207&\textbf{7.99}&23.26\\
+\bottomrule
+\end{tabular*}
+
+\lead{Budget pressure}At one check per full batch, the 890 total checks place an upper bound of $890/2592=34.34\%$ on bursty recall even before per-batch constraints. With a 20\% budget, bursty recall reached 84.45\% for ML, 82.29\% for hybrid and 77.20\% for threshold. Repeated schedules share observations, so pooled errors can include the same transition multiple times.
+
+\subcap{\textbf{Table 6.} Local timings in milliseconds on an Intel Core i7-13620H under Ubuntu 24.04 on WSL 2. The first row covers the entire trace. Other rows summarize 89 complete batches of 100 readings.}
+\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Stage & Samples & Median wall & 95th percentile wall & Median CPU\\\midrule
+History, full trace &10&0.67582&0.92314&0.62527\\
+Threshold ranking &89&0.02462&0.02842&0.02335\\
+ML ranking &89&1.99745&2.20903&1.84555\\
+Rank fusion alone &89&0.01597&0.02343&0.01522\\
+Local check, 1 row &89&0.01042&0.01414&0.01018\\
+Local check, 20 rows &89&0.00562&0.00786&0.00563\\
+\bottomrule
+\end{tabular*}
+
+\lead{Measurement boundaries}We used one additional bursty schedule (27999), three warm-up calls, a monotonic wall clock and process CPU time. ML includes margin construction, inference and ranking. Fusion consumes two existing rankings. Local checks compare selected outputs with in-memory recomputations. The one-row check always ran first, so timing order and call overhead confound the small difference between check sizes. Peak resident memory for the entire Python process was 160.4 MiB. These measurements exclude network access, disk reads and time waiting for batches to fill.
+
+\newpage
+\section{Discussion and limitations}
+\lead{Two decisions}Redistributing checks changes which workflows get reviewed. Ranking changes which outputs receive the available checks. The synthetic study varies the first decision with a common score. The temporal study varies the second with a common quota. A fixed quota on each sensor trace cannot establish the effect of cross-domain sharing in deployment.
+
+\lead{Why a simple comparator matters}If a stale temperature crosses the alert boundary by a small amount, the previous reading must have been nearby. Cache age alone cannot describe this proximity. Threshold uses the known decision boundary directly. The learned model was trained on bounded integer steps across three domains, while both traces contain continuous measurements. The transferred margins, sensor distribution and error frequency all differ. Our experiment cannot isolate their individual effects.
+
+\lead{Limits of transfer}We replayed two historical traces with artificial misses. Schedules share readings and may revisit the same alert transition. Natural outages may correlate with temperature or device state. The comparison assumes a known alert rule, uniform check cost, exact historical access and enough time to close each batch. We measured offline selection and CPU time. We did not repair logged readings or measure online latency. A follow-up study could test fixed sensor quotas, calibrated margins and unequal error costs on a new deployment with independently recorded failures.
+
+\section{Conclusion}
+Sharing checks raised pooled synthetic recall but reduced sensor coverage. At 1\%, threshold ranking led on both Intel profiles and the brief UCI profile. Under bursty UCI failures, hybrid and ML tied ahead of threshold. A larger budget changed the ordering again. Reporting the allocation boundary, domain breakdown, precision and simple task-specific baselines makes both findings visible.
+
+\lead{A follow-up that separates the explanations}On new data, predefine a comparison between the original transferred model and a model trained with continuous distances to the true task boundaries. Hold the delivery schedules, eligible outputs, check counts and tie order fixed. Add a stale-only ML ranking to isolate the benefit of knowing which readings are old. Report both missed heat alerts and false alarms by sensor. The current test period has already informed these questions and should be treated as exploratory in any such follow-up.
+
+\lead{Data and analysis materials}The accompanying archive includes pooled and per-schedule results, paired comparisons, figures and local protocols. Both sensor archives are public \cite{intel,uci}. The analysis files contain reference runs with matching aggregate results. The protocols were local and were not publicly preregistered.
+\newpage
+\section*{Position relative to prior work}
+\subcap{\textbf{Table 7.} Related decisions and the scope of this study. Each row identifies a difference in what is evaluated. The comparison does not establish priority.}
+\smallskip
+{\small
+\begin{tabularx}{\linewidth}{@{}p{.225\linewidth}XX@{}}
+\toprule
+Research area & Earlier decision or objective & Decision assessed here\\\midrule
+Sensor access \cite{sense,delta} & Decide when to query sensors or share a channel given a communication goal. & Review outputs after a batch closes. The schedule of missed updates is external.\\[5pt]
+Stale view cleaning \cite{svc} & Use sampled refreshes to estimate an aggregate over a stale view. & Count individual erroneous outputs caught by a fixed number of checks.\\[5pt]
+Budgeted cleaning \cite{clean} & Choose records to clean during model training. & Keep the trained scorer fixed and measure review coverage on held-out records.\\[5pt]
+Capacity constraints \cite{capacity,rank} & Allocate expert effort or enforce representation across ranking prefixes. & Vary per-run quotas while holding the total and scoring function fixed.\\[5pt]
+Rank aggregation \cite{borda} & Combine ranked lists using positional scores. & Compare the equal-weight sum with both components under paired failures.\\
+\bottomrule
+\end{tabularx}}
+\medskip
+
+\lead{Empirical contribution}The two studies isolate different decisions. The first quantifies how a pooled gain can conceal lost sensor coverage. The second shows a reversal in the ordering of ML and threshold under bursty failures between validation and test. Neither study evaluates a new learning objective. A direct comparison with an online refresh policy would require modeling how interventions alter later cache states.
+
+\begingroup\footnotesize
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{age} R. D. Yates et al. \href{https://arxiv.org/abs/2007.08564}{Age of Information: An Introduction and Survey}. arXiv:2007.08564, 2020.
+\bibitem{rdd} M. Zaharia et al. \href{https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia}{Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing}. NSDI, 2012.
+\bibitem{defer} H. Mozannar and D. Sontag. \href{https://proceedings.mlr.press/v119/mozannar20b.html}{Consistent Estimators for Learning to Defer to an Expert}. ICML, pp. 7076--7087, 2020.
+\bibitem{capacity} J. V. Alves et al. \href{https://openreview.net/forum?id=TAvGZm2Rqb}{Cost-Sensitive Learning to Defer to Multiple Experts with Workload Constraints}. Transactions on Machine Learning Research, 2024.
+\bibitem{rank} L. E. Celis, D. Straszak and N. K. Vishnoi. \href{https://arxiv.org/abs/1704.06840}{Ranking with Fairness Constraints}. arXiv:1704.06840, 2017.
+\bibitem{aoii} A. Maatouk, M. Assaad and A. Ephremides. \href{https://arxiv.org/abs/2012.13214}{The Age of Incorrect Information: an Enabler of Semantics-Empowered Communication}. arXiv:2012.13214v3, 2022.
+\bibitem{intel} P. Bodik, W. Hong, C. Guestrin, S. Madden, M. Paskin and R. Thibaux. \href{https://db.csail.mit.edu/labdata/labdata.html}{Intel Lab Data}. Intel Berkeley Research Lab, 2004. Dataset hosted by MIT CSAIL.
+\bibitem{sense} D. Yates, E. Nahum, J. Kurose and P. Shenoy. \href{https://research.ibm.com/publications/data-quality-and-query-cost-in-pervasive-sensing-systems--1}{Data Quality and Query Cost in Pervasive Sensing Systems}. PerCom, 2008.
+\bibitem{svc} S. Krishnan et al. \href{https://arxiv.org/abs/1509.07454}{Stale View Cleaning: Getting Fresh Answers from Stale Materialized Views}. arXiv:1509.07454, 2015.
+\bibitem{top} P. Kar, H. Narasimhan and P. Jain. \href{https://proceedings.mlr.press/v37/kar15.html}{Surrogate Functions for Maximizing Precision at the Top}. ICML, pp. 189--198, 2015.
+\bibitem{borda} C. Dwork, R. Kumar, M. Naor and D. Sivakumar. \href{https://archives.iw3c2.org/www10/cdrom/papers/577/}{Rank Aggregation Methods for the Web}. WWW, 2001.
+\bibitem{delta} F. Chiariotti, A. Munari, L. Badia and P. Popovski. \href{https://doi.org/10.1109/TON.2025.3629535}{Goal-Oriented Medium Access With Distributed Belief Processing}. IEEE Transactions on Networking 34, pp. 1643--1658, 2026.
+\bibitem{clean} S. Krishnan et al. \href{https://arxiv.org/abs/1601.03797}{ActiveClean: Interactive Data Cleaning While Learning Convex Loss Models}. arXiv:1601.03797, 2016.
+\bibitem{uci} S. De Vito. \href{https://doi.org/10.24432/C59K5F}{Air Quality}. UCI Machine Learning Repository, 2008. CC BY 4.0.
+\bibitem{devito} S. De Vito et al. \href{https://www.sciencedirect.com/science/article/pii/S0925400507007691}{On field calibration of an electronic nose for benzene estimation in an urban pollution monitoring scenario}. Sensors and Actuators B: Chemical 129(2), 2008.
+\end{thebibliography}
+\endgroup
+\end{document}

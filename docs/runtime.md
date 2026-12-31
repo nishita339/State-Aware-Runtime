@@ -1,6 +1,6 @@
 # VeriSense AI · Runtime guide
 
-[Overview](../README.md) · [Browser simulator](../web/) · [Verification study](../research/sadr/)
+[Overview](../README.md) · [Browser simulator](../web/) · [Verification study](../research/verisense/)
 
 Use the runtime to inspect how a workflow records actions and recovers state. The simulator answers a separate question about the correctness of outputs computed from cached data.
 
@@ -18,21 +18,21 @@ verisense sessions
 python -m pytest -q tests
 ```
 
-The demo writes to local workspace, state and log directories. Use the session ID from `verisense sessions` with `verisense lineage SESSION_ID` to inspect the recorded actions. The original `sadr` command still works.
+The demo writes to local workspace, state and log directories. Use the session ID from `verisense sessions` with `verisense lineage SESSION_ID` to inspect the recorded actions.
 
 ## Follow a run through the code
 
 | Question | Implementation |
 |---|---|
-| What starts the demo? | [CLI](../research/sadr/src/state_aware_runtime/cli.py) and [example agent](../examples/demo_run.py) |
-| What actions are allowed? | [Contracts](../research/sadr/src/state_aware_runtime/contracts.py) and [firewall](../research/sadr/src/state_aware_runtime/firewall.py) |
-| What state survives a restart? | [State store](../research/sadr/src/state_aware_runtime/state_store.py) and [recovery](../research/sadr/src/state_aware_runtime/recovery.py) |
-| What happened before an error? | [Lineage](../research/sadr/src/state_aware_runtime/lineage.py) |
-| Where are the API and dashboard defined? | [FastAPI server](../research/sadr/src/state_aware_runtime/server/) and [deployment files](../deploy/) |
+| What starts the demo? | [CLI](../research/verisense/src/state_aware_runtime/cli.py) and [example agent](../examples/demo_run.py) |
+| What actions are allowed? | [Contracts](../research/verisense/src/state_aware_runtime/contracts.py) and [firewall](../research/verisense/src/state_aware_runtime/firewall.py) |
+| What state survives a restart? | [State store](../research/verisense/src/state_aware_runtime/state_store.py) and [recovery](../research/verisense/src/state_aware_runtime/recovery.py) |
+| What happened before an error? | [Lineage](../research/verisense/src/state_aware_runtime/lineage.py) |
+| Where are the API and dashboard defined? | [FastAPI server](../research/verisense/src/state_aware_runtime/server/) and [deployment files](../deploy/) |
 
 ## Try a persistent fault
 
-In the [research environment](../research/sadr/README.md#quick-start), from `research/sadr/`, run these two cases.
+In the [research environment](../research/verisense/README.md#quick-start), from `research/verisense/`, run these two cases.
 
 ```bash
 python first_run.py --fault tool

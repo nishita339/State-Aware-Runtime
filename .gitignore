@@ -20,7 +20,7 @@ htmlcov/
 env/
 venv/
 
-# SADR Runtime State & Logs (ephemeral artifacts)
+# VeriSense AI Runtime State & Logs (ephemeral artifacts)
 workspace/
 demo_workspace/
 state/

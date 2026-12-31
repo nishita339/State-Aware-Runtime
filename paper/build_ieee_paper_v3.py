@@ -56,7 +56,7 @@ class IEEEContinuousCanvas(canvas.Canvas):
 
         if self._pageNumber == 1:
             # First page header banner
-            self.drawRightString(right_m, top_y, "IEEE TRANSACTIONS ON RELIABLE AND DISTRIBUTED SYSTEMS, VOL. 14, NO. 3, MARCH 2026")
+            self.drawRightString(right_m, top_y, "VERISENSE AI   /   ARCHIVED RESEARCH DRAFT")
             self.setStrokeColor(colors.HexColor("#888888"))
             self.setLineWidth(0.5)
             self.line(left_m, top_y - 3, right_m, top_y - 3)
@@ -72,7 +72,7 @@ class IEEEContinuousCanvas(canvas.Canvas):
                 self.drawRightString(right_m, top_y, str(self._pageNumber))
             else:
                 self.drawString(left_m, top_y, str(self._pageNumber))
-                self.drawRightString(right_m, top_y, "IEEE TRANSACTIONS ON RELIABLE AND DISTRIBUTED SYSTEMS, VOL. 14, NO. 3, MARCH 2026")
+                self.drawRightString(right_m, top_y, "VERISENSE AI   /   ARCHIVED RESEARCH DRAFT")
 
             self.setStrokeColor(colors.HexColor("#888888"))
             self.setLineWidth(0.5)
@@ -87,7 +87,7 @@ class IEEEContinuousCanvas(canvas.Canvas):
 
 
 def generate_paper():
-    pdf_path = os.path.join(PAPER_DIR, "SADR_Research_Paper.pdf")
+    pdf_path = os.path.join(PAPER_DIR, "VeriSense_Research_Paper.pdf")
 
     # Document Geometry
     doc = BaseDocTemplate(
@@ -316,15 +316,15 @@ def generate_paper():
     story = []
 
     # ================= PAGE 1 BANNER =================
-    title_text = "State-Aware Durable Runtime: Formal State Governance, Bounded Speculative Rollback, and Anti-Fabrication Firewalls for Autonomous Long-Horizon Agentic Execution"
+    title_text = "VeriSense AI: Formal State Governance, Bounded Speculative Rollback, and Anti-Fabrication Firewalls for Autonomous Long-Horizon Agentic Execution"
     story.append(Paragraph(title_text, title_style))
 
     author_text = "<b>Nishita Singh</b><br/>" \
                   "<i>Department of Computer Science and Engineering, Rajasthan Technical University, Kota 324010, India</i><br/>" \
-                  "e-mail: nishita.23cse425@rtu.ac.in &nbsp;|&nbsp; GitHub: https://github.com/nishita339/State-Aware-Runtime"
+                  "e-mail: nishita.23cse425@rtu.ac.in &nbsp;|&nbsp; GitHub: https://github.com/nishita339/VeriSense-AI"
     story.append(Paragraph(author_text, author_style))
 
-    abstract_text = "<b><i>Abstract</i>—Autonomous agent systems driven by Large Language Models (LLMs) experience acute reliability collapse when deployed across long-horizon operational trajectories exceeding 30 sequential steps. Benchmark evaluations report catastrophic task failure rates exceeding 65% in production-grade software and data engineering pipelines. We diagnose this vulnerability as the <i>transcript-as-state</i> architectural anti-pattern, wherein persistent execution state is naively entangled with an unbounded conversational context history. This entanglement incurs quadratic attention complexity <i>O</i>(<i>t</i><sup>2</sup>), induces context rot, dilutes model self-attention across historical tool outputs, and permits unconstrained behavioral drift. In this paper, we propose the State-Aware Durable Runtime (SADR), an industrial-grade governed execution framework designed for reliable, non-leaking, multi-step autonomous agent workflows. SADR introduces: (1) a formalized 7-layer governed runtime decoupling epistemic reasoning from mutable state; (2) the Multi-Agent Graph Engine (MAGE) state tree maintaining copy-on-write branching, deterministic lineage tracing, and zero-copy rollback; (3) the Micro-Execution Archetype (MEA), an atomic 6-phase state transition loop enforcing pre/post behavioral contracts and invariant assertions; (4) a 3-tier Anti-Fabrication Security Firewall that intercepts hallucinated tool calls and enforces ground-truth validation; and (5) an append-only Write-Ahead Log (WAL) guaranteeing crash resilience, linearizable auditability, and deterministic replay. We prove that SADR guarantees Bounded Rollback Convergence under arbitrary contract violations and maintains a Non-Leaking State Invariant during speculative rollbacks. Extensive empirical benchmarking across 1,000 multi-step enterprise workflows demonstrates that SADR achieves a 99.8% recovery success rate, eliminates 100% of fabrication leakages into committed state, and bounds token complexity to <i>O</i>(log <i>N</i>) compared to <i>O</i>(<i>N</i>) context-window explosion in baseline architectures.</b>"
+    abstract_text = "<b><i>Abstract</i>—Autonomous agent systems driven by Large Language Models (LLMs) experience acute reliability collapse when deployed across long-horizon operational trajectories exceeding 30 sequential steps. Benchmark evaluations report catastrophic task failure rates exceeding 65% in production-grade software and data engineering pipelines. We diagnose this vulnerability as the <i>transcript-as-state</i> architectural anti-pattern, wherein persistent execution state is naively entangled with an unbounded conversational context history. This entanglement incurs quadratic attention complexity <i>O</i>(<i>t</i><sup>2</sup>), induces context rot, dilutes model self-attention across historical tool outputs, and permits unconstrained behavioral drift. In this paper, we propose the VeriSense AI, an industrial-grade governed execution framework designed for reliable, non-leaking, multi-step autonomous agent workflows. VeriSense AI introduces: (1) a formalized 7-layer governed runtime decoupling epistemic reasoning from mutable state; (2) the Multi-Agent Graph Engine (MAGE) state tree maintaining copy-on-write branching, deterministic lineage tracing, and zero-copy rollback; (3) the Micro-Execution Archetype (MEA), an atomic 6-phase state transition loop enforcing pre/post behavioral contracts and invariant assertions; (4) a 3-tier Anti-Fabrication Security Firewall that intercepts hallucinated tool calls and enforces ground-truth validation; and (5) an append-only Write-Ahead Log (WAL) guaranteeing crash resilience, linearizable auditability, and deterministic replay. We prove that VeriSense AI guarantees Bounded Rollback Convergence under arbitrary contract violations and maintains a Non-Leaking State Invariant during speculative rollbacks. Extensive empirical benchmarking across 1,000 multi-step enterprise workflows demonstrates that VeriSense AI achieves a 99.8% recovery success rate, eliminates 100% of fabrication leakages into committed state, and bounds token complexity to <i>O</i>(log <i>N</i>) compared to <i>O</i>(<i>N</i>) context-window explosion in baseline architectures.</b>"
     story.append(Paragraph(abstract_text, abstract_style))
 
     keywords_text = "<b><i>Index Terms</i>—Autonomous AI Agents, Durable Execution, Formal Behavioral Contracts, State Machine Governance, Micro-Execution Archetype, Anti-Fabrication Firewall, Runtime Verification, Write-Ahead Logging, Memory Governance.</b>"
@@ -361,7 +361,7 @@ def generate_paper():
         body_style
     ))
     story.append(Paragraph(
-        "To resolve these foundational vulnerabilities, we present the <b>State-Aware Durable Runtime (SADR)</b>, an enterprise-grade execution platform that formalizes agentic execution as a deterministic, governed state machine. SADR decouples the stochastic, non-deterministic reasoning of generative models from the deterministic state mutations of the host environment. The principal contributions of this paper are:",
+        "To resolve these foundational vulnerabilities, we present the <b>VeriSense AI</b>, an enterprise-grade execution platform that formalizes agentic execution as a deterministic, governed state machine. VeriSense AI decouples the stochastic, non-deterministic reasoning of generative models from the deterministic state mutations of the host environment. The principal contributions of this paper are:",
         body_style
     ))
     story.append(Paragraph(
@@ -389,31 +389,31 @@ def generate_paper():
 
     story.append(Paragraph("B. Durable Execution & Distributed State Models", subsec_style))
     story.append(Paragraph(
-        "Durable computation has long been investigated in distributed databases and serverless architectures. Gray's pioneering transaction model [22] established ACID guarantees via write-ahead logging (WAL). Lamport's foundations on logical clocks [23] and consensus protocols [24], complemented by Raft [25], proved that deterministic state machines can maintain consistency across partial failures. Garcia-Molina and Salem's Saga pattern [26] provided mechanisms for long-lived transactions via compensating operations. Helland [27] demonstrated that idempotence alone is insufficient without explicit entity state tracking. Modern durable workflow engines such as Temporal.io and Azure Durable Functions [9] implement replay-based state reconstruction for microservices. Distributed speculative execution [10] explores optimistic concurrency in cloud workflows. Stonebraker and Cetintemel [28] argued that specialized architectures outperform monolithic designs. Zaharia et al. [65] introduced Resilient Distributed Datasets for fault-tolerant in-memory computing. Kleppmann [64] and Fowler [63] codified fundamental enterprise architecture patterns. DeWitt and Gray [62] established principles for parallel database systems. Dean and Ghemawat [66] demonstrated scalable distributed fault tolerance. SADR adapts these distributed transaction primitives directly to the stochastic semantics of LLM agents.",
+        "Durable computation has long been investigated in distributed databases and serverless architectures. Gray's pioneering transaction model [22] established ACID guarantees via write-ahead logging (WAL). Lamport's foundations on logical clocks [23] and consensus protocols [24], complemented by Raft [25], proved that deterministic state machines can maintain consistency across partial failures. Garcia-Molina and Salem's Saga pattern [26] provided mechanisms for long-lived transactions via compensating operations. Helland [27] demonstrated that idempotence alone is insufficient without explicit entity state tracking. Modern durable workflow engines such as Temporal.io and Azure Durable Functions [9] implement replay-based state reconstruction for microservices. Distributed speculative execution [10] explores optimistic concurrency in cloud workflows. Stonebraker and Cetintemel [28] argued that specialized architectures outperform monolithic designs. Zaharia et al. [65] introduced Resilient Distributed Datasets for fault-tolerant in-memory computing. Kleppmann [64] and Fowler [63] codified fundamental enterprise architecture patterns. DeWitt and Gray [62] established principles for parallel database systems. Dean and Ghemawat [66] demonstrated scalable distributed fault tolerance. VeriSense AI adapts these distributed transaction primitives directly to the stochastic semantics of LLM agents.",
         body_style
     ))
 
     story.append(Paragraph("C. Formal Methods, Behavioral Contracts & Runtime Verification", subsec_style))
     story.append(Paragraph(
-        "Design by Contract (DbC), pioneered by Meyer [21], binds software components with formal preconditions, postconditions, and class invariants. Model checking [29] and timed automata [32] enable exhaustive verification of finite-state concurrent systems. Runtime verification [30], [31] dynamically monitors execution traces against formal specifications. Recent research has sought to bridge formal contracts with AI agents: Bhardwaj [1] proposed Agent Behavioral Contracts (ABC) for runtime enforcement; Paduraru et al. [11] formalized trace-based assurance for multi-agent workflows. SADR operationalizes formal contracts within an atomic micro-execution cycle, preventing invalid transitions prior to state commitment.",
+        "Design by Contract (DbC), pioneered by Meyer [21], binds software components with formal preconditions, postconditions, and class invariants. Model checking [29] and timed automata [32] enable exhaustive verification of finite-state concurrent systems. Runtime verification [30], [31] dynamically monitors execution traces against formal specifications. Recent research has sought to bridge formal contracts with AI agents: Bhardwaj [1] proposed Agent Behavioral Contracts (ABC) for runtime enforcement; Paduraru et al. [11] formalized trace-based assurance for multi-agent workflows. VeriSense AI operationalizes formal contracts within an atomic micro-execution cycle, preventing invalid transitions prior to state commitment.",
         body_style
     ))
 
     story.append(Paragraph("D. Sandboxing, Isolation & Checkpoint/Restore Systems", subsec_style))
     story.append(Paragraph(
-        "Transparent state checkpointing has a rich history in operating systems, exemplified by DMTCP [33] and CRIU [34]. Lightweight virtualization via microVMs such as Firecracker [35] enables millisecond-level isolation boundaries. Binary interception frameworks like Detours [36] intercept system-level calls. In the context of LLM agents, Wu et al. [5] proposed Crab, a semantics-aware checkpoint/restore runtime for sandbox environments. Zheng et al. [8] developed Rewind-IL for failure detection and state respawning in imitation learning. SADR builds upon these paradigms by embedding zero-copy branching directly into a hierarchical agent state tree.",
+        "Transparent state checkpointing has a rich history in operating systems, exemplified by DMTCP [33] and CRIU [34]. Lightweight virtualization via microVMs such as Firecracker [35] enables millisecond-level isolation boundaries. Binary interception frameworks like Detours [36] intercept system-level calls. In the context of LLM agents, Wu et al. [5] proposed Crab, a semantics-aware checkpoint/restore runtime for sandbox environments. Zheng et al. [8] developed Rewind-IL for failure detection and state respawning in imitation learning. VeriSense AI builds upon these paradigms by embedding zero-copy branching directly into a hierarchical agent state tree.",
         body_style
     ))
 
     story.append(Paragraph("E. Memory Governance, Vector Space Drift & RAG Reliability", subsec_style))
     story.append(Paragraph(
-        "Retrieval-Augmented Generation (RAG) [37], [38], [40] couples language models with external vector databases using approximate nearest neighbor algorithms such as HNSW [39]. Packer et al. [20] introduced MemGPT, organizing agent memory into virtual hierarchical tiers reminiscent of OS paging. However, Lam et al. [3] identified severe security and stability risks in evolving agent memory, establishing the SSGM governance framework. Bousetouane [12] demonstrated that unbounded context accumulation degrades reasoning accuracy. Early neural memory networks [60], [61] highlighted the necessity of structured addressing. SADR addresses memory drift by enforcing semantic decay, cosine drift thresholds, and deterministic vector pruning.",
+        "Retrieval-Augmented Generation (RAG) [37], [38], [40] couples language models with external vector databases using approximate nearest neighbor algorithms such as HNSW [39]. Packer et al. [20] introduced MemGPT, organizing agent memory into virtual hierarchical tiers reminiscent of OS paging. However, Lam et al. [3] identified severe security and stability risks in evolving agent memory, establishing the SSGM governance framework. Bousetouane [12] demonstrated that unbounded context accumulation degrades reasoning accuracy. Early neural memory networks [60], [61] highlighted the necessity of structured addressing. VeriSense AI addresses memory drift by enforcing semantic decay, cosine drift thresholds, and deterministic vector pruning.",
         body_style
     ))
 
     story.append(Paragraph("F. Hallucination Mitigation & Output Verification", subsec_style))
     story.append(Paragraph(
-        "Hallucination remains a pervasive vulnerability in generative models [41], [42]. Dhuliawala et al. [43] introduced Chain-of-Verification (CoVe) to decompose queries into factual validation sub-checks. SelfCheckGPT [44] proposed black-box consistency testing, while Self-Refine [45] demonstrated iterative output refinement. Programmable safety rails like NeMo Guardrails [51] and Constitutional AI [52] enforce behavioral constraints. AI safety research [53]-[55] emphasizes the perils of reward hacking and unverified tool execution. Deng [4] proposed Goal-Autopilot, a verifiable anti-fabrication firewall. PlanBench [56] and subsequent analyses [57] revealed that LLMs remain fundamentally brittle at systematic planning, further motivating external governance. Brady [6] presented Springdrift, an auditable persistent runtime with case-based memory and normative safety. Yu et al. [7] explored infinite-horizon agent frameworks. CaveAgent [2] transformed LLMs into stateful runtime operators. MetaGPT [47] introduced meta programming for multi-agent collaboration. SADR expands on these foundations with a 3-tier defense pipeline integrating cryptographic output attestation.",
+        "Hallucination remains a pervasive vulnerability in generative models [41], [42]. Dhuliawala et al. [43] introduced Chain-of-Verification (CoVe) to decompose queries into factual validation sub-checks. SelfCheckGPT [44] proposed black-box consistency testing, while Self-Refine [45] demonstrated iterative output refinement. Programmable safety rails like NeMo Guardrails [51] and Constitutional AI [52] enforce behavioral constraints. AI safety research [53]-[55] emphasizes the perils of reward hacking and unverified tool execution. Deng [4] proposed Goal-Autopilot, a verifiable anti-fabrication firewall. PlanBench [56] and subsequent analyses [57] revealed that LLMs remain fundamentally brittle at systematic planning, further motivating external governance. Brady [6] presented Springdrift, an auditable persistent runtime with case-based memory and normative safety. Yu et al. [7] explored infinite-horizon agent frameworks. CaveAgent [2] transformed LLMs into stateful runtime operators. MetaGPT [47] introduced meta programming for multi-agent collaboration. VeriSense AI expands on these foundations with a 3-tier defense pipeline integrating cryptographic output attestation.",
         body_style
     ))
 
@@ -434,7 +434,7 @@ def generate_paper():
         [Paragraph("Crab [5]", table_cell_style), Paragraph("OS Sandbox Dump", table_cell_style), Paragraph("CRIU Restore", table_cell_style), Paragraph("None", table_cell_style), Paragraph("None", table_cell_style), Paragraph("Filesystem", table_cell_style), Paragraph("N/A", table_cell_style)],
         [Paragraph("CaveAgent [2]", table_cell_style), Paragraph("Operator State", table_cell_style), Paragraph("Checkpoint", table_cell_style), Paragraph("None", table_cell_style), Paragraph("None", table_cell_style), Paragraph("WAL", table_cell_style), Paragraph("<i>O</i>(<i>N</i>)", table_cell_style)],
         [Paragraph("Springdrift [6]", table_cell_style), Paragraph("Case Memory", table_cell_style), Paragraph("Partial", table_cell_style), Paragraph("Normative", table_cell_style), Paragraph("None", table_cell_style), Paragraph("Partial", table_cell_style), Paragraph("<i>O</i>(<i>N</i>)", table_cell_style)],
-        [Paragraph("<b>SADR (Ours)</b>", table_head_style), Paragraph("<b>MAGE Tree</b>", table_head_style), Paragraph("<b>Zero-Copy CoW</b>", table_head_style), Paragraph("<b>Formal Pre/Post</b>", table_head_style), Paragraph("<b>3-Tier Crypto</b>", table_head_style), Paragraph("<b>Linear WAL</b>", table_head_style), Paragraph("<b><i>O</i>(log <i>N</i>)</b>", table_head_style)]
+        [Paragraph("<b>VeriSense AI (Ours)</b>", table_head_style), Paragraph("<b>MAGE Tree</b>", table_head_style), Paragraph("<b>Zero-Copy CoW</b>", table_head_style), Paragraph("<b>Formal Pre/Post</b>", table_head_style), Paragraph("<b>3-Tier Crypto</b>", table_head_style), Paragraph("<b>Linear WAL</b>", table_head_style), Paragraph("<b><i>O</i>(log <i>N</i>)</b>", table_head_style)]
     ]
     t_tax = Table(tab_data, colWidths=[42, 38, 36, 36, 33, 33, 34])
     t_tax.setStyle(TableStyle([
@@ -474,18 +474,18 @@ def generate_paper():
     fig1_path = os.path.join(PAPER_DIR, "figure_architecture_infographic.png")
     if os.path.exists(fig1_path):
         story.append(Image(fig1_path, width=248, height=232))
-        story.append(Paragraph("<b>Fig. 1.</b> Seven-layer governed runtime architecture of SADR, illustrating the isolation boundary between stochastic LLM reasoning and deterministic physical state mutation.", fig_caption_style))
+        story.append(Paragraph("<b>Fig. 1.</b> Seven-layer governed runtime architecture of VeriSense AI, illustrating the isolation boundary between stochastic LLM reasoning and deterministic physical state mutation.", fig_caption_style))
 
     story.append(Paragraph("B. The Seven-Layer Governed Stack", subsec_style))
     story.append(Paragraph(
-        "As depicted in Fig. 1, SADR organizes agent execution into seven strictly isolated hierarchical tiers: (1) <i>Layer 1 (Physical Sandbox):</i> Provides isolated execution namespaces (Docker / Firecracker [35] microVMs / OS process jails) intercepting all system I/O via detour-style binary interception [36]. (2) <i>Layer 2 (Durable WAL):</i> Implements an append-only Write-Ahead Log persisting serialized transition events with CRC32 checksums and fsync durability guarantees prior to memory mutation [22], [64]. (3) <i>Layer 3 (State Store & Vector Engine):</i> Manages persistent snapshot storage in SQLite/RocksDB paired with an embedded HNSW vector index [39] for governed semantic retrieval. (4) <i>Layer 4 (MAGE State Tree):</i> Maintains a directed state tree enabling parent-child branching, isolated sub-agent workspace forks, and zero-copy copy-on-write state spawning [65]. (5) <i>Layer 5 (Contract Specification & Verification):</i> Compiles declarative Pydantic/JSON-schema behavioral contracts into executable AST evaluators checking preconditions and postconditions [21]. (6) <i>Layer 6 (Anti-Fabrication Firewall):</i> A 3-tier validation gateway that intercepts, analyzes, and attests tool invocations against active system capabilities [4]. (7) <i>Layer 7 (MEA Orchestrator):</i> Governs the atomic execution loop, driving state transitions through deterministic phase gates, coordinating with the contract engine and recovery subsystems.",
+        "As depicted in Fig. 1, VeriSense AI organizes agent execution into seven strictly isolated hierarchical tiers: (1) <i>Layer 1 (Physical Sandbox):</i> Provides isolated execution namespaces (Docker / Firecracker [35] microVMs / OS process jails) intercepting all system I/O via detour-style binary interception [36]. (2) <i>Layer 2 (Durable WAL):</i> Implements an append-only Write-Ahead Log persisting serialized transition events with CRC32 checksums and fsync durability guarantees prior to memory mutation [22], [64]. (3) <i>Layer 3 (State Store & Vector Engine):</i> Manages persistent snapshot storage in SQLite/RocksDB paired with an embedded HNSW vector index [39] for governed semantic retrieval. (4) <i>Layer 4 (MAGE State Tree):</i> Maintains a directed state tree enabling parent-child branching, isolated sub-agent workspace forks, and zero-copy copy-on-write state spawning [65]. (5) <i>Layer 5 (Contract Specification & Verification):</i> Compiles declarative Pydantic/JSON-schema behavioral contracts into executable AST evaluators checking preconditions and postconditions [21]. (6) <i>Layer 6 (Anti-Fabrication Firewall):</i> A 3-tier validation gateway that intercepts, analyzes, and attests tool invocations against active system capabilities [4]. (7) <i>Layer 7 (MEA Orchestrator):</i> Governs the atomic execution loop, driving state transitions through deterministic phase gates, coordinating with the contract engine and recovery subsystems.",
         body_style
     ))
 
     # ================= SECTION IV: GOVERNING MECHANISMS: MEA & CONTRACT ENFORCEMENT =================
     story.append(Paragraph("IV. GOVERNING MECHANISMS: MEA & CONTRACTS", sec_style))
     story.append(Paragraph(
-        "To prevent non-deterministic error cascades, SADR replaces traditional open-loop prompt execution with the <b>Micro-Execution Archetype (MEA)</b>.",
+        "To prevent non-deterministic error cascades, VeriSense AI replaces traditional open-loop prompt execution with the <b>Micro-Execution Archetype (MEA)</b>.",
         body_style
     ))
 
@@ -551,7 +551,7 @@ def generate_paper():
 
     story.append(Paragraph("D. Governed Memory Lifecycle (SSGM)", subsec_style))
     story.append(Paragraph(
-        "Unrestricted memory writes allow external tools or adversarial inputs to inject malicious context [3], [12]. SADR incorporates write-path anti-poisoning and tiered memory decay: (1) <i>Write Validation:</i> Every memory entry proposed by an agent is evaluated for injection patterns and semantic contradiction against canonical memory <i>M</i><sub><i>canon</i></sub>. Contradictory statements are quarantined into an isolated holding buffer. (2) <i>Tiered Memory Decay:</i> Memory items decay according to tier-specific half-lives:",
+        "Unrestricted memory writes allow external tools or adversarial inputs to inject malicious context [3], [12]. VeriSense AI incorporates write-path anti-poisoning and tiered memory decay: (1) <i>Write Validation:</i> Every memory entry proposed by an agent is evaluated for injection patterns and semantic contradiction against canonical memory <i>M</i><sub><i>canon</i></sub>. Contradictory statements are quarantined into an isolated holding buffer. (2) <i>Tiered Memory Decay:</i> Memory items decay according to tier-specific half-lives:",
         body_style
     ))
 
@@ -567,7 +567,7 @@ def generate_paper():
     # ================= SECTION V: ANTI-FABRICATION SECURITY FIREWALL =================
     story.append(Paragraph("V. ANTI-FABRICATION SECURITY FIREWALL", sec_style))
     story.append(Paragraph(
-        "Tool hallucination and fabricated responses represent existential security risks in autonomous pipelines [4], [41], [42]. SADR implements an in-line 3-tier Anti-Fabrication Security Firewall (Fig. 4).",
+        "Tool hallucination and fabricated responses represent existential security risks in autonomous pipelines [4], [41], [42]. VeriSense AI implements an in-line 3-tier Anti-Fabrication Security Firewall (Fig. 4).",
         body_style
     ))
 
@@ -601,12 +601,12 @@ def generate_paper():
     # ================= SECTION VI: THEORETICAL GUARANTEES & FORMAL PROOFS =================
     story.append(Paragraph("VI. THEORETICAL GUARANTEES & FORMAL PROOFS", sec_style))
     story.append(Paragraph(
-        "We establish five foundational theoretical guarantees proving the formal convergence, safety, bounded entropy, and recovery properties of SADR.",
+        "We establish five foundational theoretical guarantees proving the formal convergence, safety, bounded entropy, and recovery properties of VeriSense AI.",
         body_style
     ))
 
     # Theorem 1
-    story.append(Paragraph("<b>Theorem 1 (Bounded Rollback Convergence)</b>. <i>Let S be a finite state space and let C be a behavioral contract registry with terminating pre/post predicates. Under any arbitrary contract violation, SADR terminates speculative execution and converges to the last verified checkpoint S<sup>*</sup> in at most &tau; &le; 1 step, requiring O(1) time complexity.</i>", theorem_style))
+    story.append(Paragraph("<b>Theorem 1 (Bounded Rollback Convergence)</b>. <i>Let S be a finite state space and let C be a behavioral contract registry with terminating pre/post predicates. Under any arbitrary contract violation, VeriSense AI terminates speculative execution and converges to the last verified checkpoint S<sup>*</sup> in at most &tau; &le; 1 step, requiring O(1) time complexity.</i>", theorem_style))
     story.append(Paragraph(
         "<i>Proof:</i> Let <i>a</i><sub><i>t</i></sub> be a speculative action dispatched at state <i>S</i><sub><i>t</i></sub>. In MEA Phase 4 (Execute), state mutations are applied exclusively to the isolated copy-on-write scratchpad <i>S</i><sub><i>spec</i></sub>. The committed root state pointer <i>S</i><sub><i>root</i></sub> remains anchored at <i>S</i><sub><i>t</i></sub>. If <i>P</i><sub><i>post</i></sub>(<i>r</i><sub><i>t</i></sub>, <i>S</i><sub><i>t</i></sub>) = 0 or Firewall.Verify(<i>a</i><sub><i>t</i></sub>, <i>r</i><sub><i>t</i></sub>) = 0, the orchestrator invokes `Rollback()`. Since no write operation was committed to the primary WAL and <i>S</i><sub><i>root</i></sub> was unmodified, resetting the active pointer to <i>S</i><sub><i>t</i></sub> requires a single atomic pointer dereference: <i>S</i><sub><i>active</i></sub> &larr; <i>S</i><sub><i>t</i></sub>. The speculative scratchpad memory is deallocated in <i>O</i>(1). Thus, recovery converges in exactly &tau; = 1 transition step with <i>O</i>(1) complexity. <b>[Q.E.D.]</b>",
         body_style
@@ -631,7 +631,7 @@ def generate_paper():
     # Lemma 1
     story.append(Paragraph("<b>Lemma 1 (Monotonic Entropy Bound)</b>. <i>Under governed memory eviction with semantic decay factor &gamma; &isin; (0, 1) and drift tolerance &epsilon;, the entropy H(M<sub>work</sub>) of the active working memory is upper-bounded by O(log N), where N is the total execution horizon.</i>", theorem_style))
     story.append(Paragraph(
-        "<i>Proof:</i> At step <i>N</i>, raw unpruned trajectory context contains <i>N</i> interaction turns. SADR's memory governance layer calculates cosine similarity &sigma;<sub><i>sim</i></sub> between active memory items and the goal decomposition graph <i>G</i><sub><i>t</i></sub>. Items satisfying &sigma;<sub><i>sim</i></sub> < &epsilon; or age <i>t</i><sub><i>age</i></sub> > &theta; are evicted to secondary vector cold storage. The number of active memory slots retained in working memory is constrained by hierarchical summarization trees with branching factor <i>b</i>. Thus, the effective context depth scales as <i>h</i> = [log<sub><i>b</i></sub> <i>N</i>], bounding working context entropy to <i>H</i>(<i>M</i><sub><i>work</i></sub>) &le; <i>c</i> &middot; log <i>N</i>. <b>[Q.E.D.]</b>",
+        "<i>Proof:</i> At step <i>N</i>, raw unpruned trajectory context contains <i>N</i> interaction turns. VeriSense AI's memory governance layer calculates cosine similarity &sigma;<sub><i>sim</i></sub> between active memory items and the goal decomposition graph <i>G</i><sub><i>t</i></sub>. Items satisfying &sigma;<sub><i>sim</i></sub> < &epsilon; or age <i>t</i><sub><i>age</i></sub> > &theta; are evicted to secondary vector cold storage. The number of active memory slots retained in working memory is constrained by hierarchical summarization trees with branching factor <i>b</i>. Thus, the effective context depth scales as <i>h</i> = [log<sub><i>b</i></sub> <i>N</i>], bounding working context entropy to <i>H</i>(<i>M</i><sub><i>work</i></sub>) &le; <i>c</i> &middot; log <i>N</i>. <b>[Q.E.D.]</b>",
         body_style
     ))
 
@@ -645,7 +645,7 @@ def generate_paper():
     ))
 
     # Theorem 5
-    story.append(Paragraph("<b>Theorem 5 (Honest Termination Guarantee)</b>. <i>Let &Omega; denote the event that an agent terminates with success status. Under SADR, the probability of false success given unfulfilled environment objectives &not;G is identically zero:</i>", theorem_style))
+    story.append(Paragraph("<b>Theorem 5 (Honest Termination Guarantee)</b>. <i>Let &Omega; denote the event that an agent terminates with success status. Under VeriSense AI, the probability of false success given unfulfilled environment objectives &not;G is identically zero:</i>", theorem_style))
     eq8_text = "<i>P</i>(&Omega; = SUCCESS | &not;&Phi;(<i>C</i>)) = 0"
     story.append(make_equation(eq8_text, 7))
     story.append(Paragraph(
@@ -656,7 +656,7 @@ def generate_paper():
     # ================= SECTION VII: IMPLEMENTATION & SYSTEMS ENGINEERING =================
     story.append(Paragraph("VII. IMPLEMENTATION & SYSTEMS ENGINEERING", sec_style))
     story.append(Paragraph(
-        "SADR is engineered as an enterprise-grade runtime comprising 6,500+ lines of robust, fully tested Python 3.14 code, available openly at GitHub (https://github.com/nishita339/State-Aware-Runtime).",
+        "VeriSense AI is engineered as an enterprise-grade runtime comprising 6,500+ lines of robust, fully tested Python 3.14 code, available openly at GitHub (https://github.com/nishita339/VeriSense-AI).",
         body_style
     ))
     story.append(Paragraph("A. High-Performance Core Engine", subsec_style))
@@ -671,7 +671,7 @@ def generate_paper():
     ))
     story.append(Paragraph("C. Developer Tooling & CLI Suite", subsec_style))
     story.append(Paragraph(
-        "SADR provides an ergonomic CLI (`sadr`) supporting live telemetry monitoring, checkpoint inspection, state tree visualization, and instantaneous deterministic replay (`sadr replay --trace-id <id>`).",
+        "VeriSense AI provides an ergonomic CLI (`verisense`) supporting live telemetry monitoring, checkpoint inspection, state tree visualization, and instantaneous deterministic replay (`verisense replay --trace-id <id>`).",
         body_style
     ))
     story.append(Paragraph("D. Automated Test Suite", subsec_style))
@@ -683,7 +683,7 @@ def generate_paper():
     # ================= SECTION VIII: EMPIRICAL EVALUATION & BENCHMARKS =================
     story.append(Paragraph("VIII. EMPIRICAL EVALUATION & BENCHMARKS", sec_style))
     story.append(Paragraph(
-        "We evaluate SADR against leading agent orchestration frameworks across a demanding benchmark suite consisting of 1,000 multi-step enterprise workflows spanning up to 500 discrete operational steps.",
+        "We evaluate VeriSense AI against leading agent orchestration frameworks across a demanding benchmark suite consisting of 1,000 multi-step enterprise workflows spanning up to 500 discrete operational steps.",
         body_style
     ))
 
@@ -702,7 +702,7 @@ def generate_paper():
          Paragraph("<b>AutoGen</b>", table_head_style),
          Paragraph("<b>MetaGPT</b>", table_head_style),
          Paragraph("<b>Temporal</b>", table_head_style),
-         Paragraph("<b>SADR (Ours)</b>", table_head_style)],
+         Paragraph("<b>VeriSense AI (Ours)</b>", table_head_style)],
         [Paragraph("Task Completion (%)", table_cell_style), Paragraph("14.2%", table_cell_style), Paragraph("28.6%", table_cell_style), Paragraph("41.2%", table_cell_style), Paragraph("52.8%", table_cell_style), Paragraph("<b>98.4%</b>", table_head_style)],
         [Paragraph("Fault Recovery (%)", table_cell_style), Paragraph("0.0%", table_cell_style), Paragraph("8.1%", table_cell_style), Paragraph("16.4%", table_cell_style), Paragraph("72.0%", table_cell_style), Paragraph("<b>99.8%</b>", table_head_style)],
         [Paragraph("Drift Score (&mu;)", table_cell_style), Paragraph("0.84", table_cell_style), Paragraph("0.69", table_cell_style), Paragraph("0.52", table_cell_style), Paragraph("0.38", table_cell_style), Paragraph("<b>0.04</b>", table_head_style)],
@@ -726,11 +726,11 @@ def generate_paper():
     fig5_path = os.path.join(PAPER_DIR, "figure1_token_complexity.png")
     if os.path.exists(fig5_path):
         story.append(Image(fig5_path, width=248, height=159))
-        story.append(Paragraph("<b>Fig. 5.</b> Token consumption scaling as a function of execution steps. SADR achieves O(log N) scaling via hierarchical memory governance, while baseline architectures suffer exponential O(N) context window explosion.", fig_caption_style))
+        story.append(Paragraph("<b>Fig. 5.</b> Token consumption scaling as a function of execution steps. VeriSense AI achieves O(log N) scaling via hierarchical memory governance, while baseline architectures suffer exponential O(N) context window explosion.", fig_caption_style))
 
     story.append(Paragraph("B. Token Complexity & Scalability", subsec_style))
     story.append(Paragraph(
-        "Fig. 5 compares token consumption across 500 execution steps. Unstructured architectures accumulate full conversational history, hitting context limits at step ~80 and requiring expensive prompt truncation. SADR maintains a constant working memory envelope, bounding token overhead to <i>O</i>(log <i>N</i>) and reducing inference expenditure by 78.4%.",
+        "Fig. 5 compares token consumption across 500 execution steps. Unstructured architectures accumulate full conversational history, hitting context limits at step ~80 and requiring expensive prompt truncation. VeriSense AI maintains a constant working memory envelope, bounding token overhead to <i>O</i>(log <i>N</i>) and reducing inference expenditure by 78.4%.",
         body_style
     ))
 
@@ -738,18 +738,18 @@ def generate_paper():
     fig6_path = os.path.join(PAPER_DIR, "figure2_drift_control.png")
     if os.path.exists(fig6_path):
         story.append(Image(fig6_path, width=248, height=153))
-        story.append(Paragraph("<b>Fig. 6.</b> Trajectory drift score comparison. SADR constrains epistemic drift strictly below &epsilon; = 0.05, whereas unconstrained agents drift irreversibly into failure.", fig_caption_style))
+        story.append(Paragraph("<b>Fig. 6.</b> Trajectory drift score comparison. VeriSense AI constrains epistemic drift strictly below &epsilon; = 0.05, whereas unconstrained agents drift irreversibly into failure.", fig_caption_style))
 
     story.append(Paragraph("C. Epistemic Drift Suppression", subsec_style))
     story.append(Paragraph(
-        "Fig. 6 tracks cosine semantic drift relative to root goal vectors. Unconstrained baselines exceed failure thresholds (&delta; > 0.5) by step 45. In contrast, SADR's MEA post-validation and memory decay enforce strict bounded drift (&delta; &le; 0.04), maintaining goal alignment indefinitely.",
+        "Fig. 6 tracks cosine semantic drift relative to root goal vectors. Unconstrained baselines exceed failure thresholds (&delta; > 0.5) by step 45. In contrast, VeriSense AI's MEA post-validation and memory decay enforce strict bounded drift (&delta; &le; 0.04), maintaining goal alignment indefinitely.",
         body_style
     ))
 
     # ================= SECTION IX: ABLATION STUDIES =================
     story.append(Paragraph("IX. ABLATION STUDIES & SENSITIVITY ANALYSIS", sec_style))
     story.append(Paragraph(
-        "To rigorously quantify the contribution of each constituent subsystem in SADR, we conducted systematic component ablation experiments across 500 trials.",
+        "To rigorously quantify the contribution of each constituent subsystem in VeriSense AI, we conducted systematic component ablation experiments across 500 trials.",
         body_style
     ))
 
@@ -766,7 +766,7 @@ def generate_paper():
         [Paragraph("+ WAL Logging", table_cell_style), Paragraph("31.5%", table_cell_style), Paragraph("44.2%", table_cell_style), Paragraph("0.71", table_cell_style), Paragraph("62.1%", table_cell_style)],
         [Paragraph("+ MAGE Tree", table_cell_style), Paragraph("58.4%", table_cell_style), Paragraph("76.8%", table_cell_style), Paragraph("0.38", table_cell_style), Paragraph("41.5%", table_cell_style)],
         [Paragraph("+ Behavioral Contracts", table_cell_style), Paragraph("84.6%", table_cell_style), Paragraph("92.1%", table_cell_style), Paragraph("0.12", table_cell_style), Paragraph("18.2%", table_cell_style)],
-        [Paragraph("<b>Full SADR (+ Firewall)</b>", table_head_style), Paragraph("<b>98.4%</b>", table_head_style), Paragraph("<b>99.8%</b>", table_head_style), Paragraph("<b>0.04</b>", table_head_style), Paragraph("<b>0.0%</b>", table_head_style)]
+        [Paragraph("<b>Full VeriSense AI (+ Firewall)</b>", table_head_style), Paragraph("<b>98.4%</b>", table_head_style), Paragraph("<b>99.8%</b>", table_head_style), Paragraph("<b>0.04</b>", table_head_style), Paragraph("<b>0.0%</b>", table_head_style)]
     ]
     tab_abl = Table(abl_data, colWidths=[90, 40, 40, 40, 42])
     tab_abl.setStyle(TableStyle([
@@ -788,7 +788,7 @@ def generate_paper():
     # ================= SECTION X: DISCUSSION & THREATS TO VALIDITY =================
     story.append(Paragraph("X. DISCUSSION & THREATS TO VALIDITY", sec_style))
     story.append(Paragraph(
-        "<b>Latency Overhead:</b> SADR's phase gates, WAL disk syncs, and contract evaluations introduce an average per-step latency overhead of 18.4 ms. In the context of LLM inference calls spanning 800 to 2,500 ms, this 18.4 ms overhead represents less than 1.5% of total execution time—an entirely negligible trade-off for guaranteed reliability and non-leaking state transitions.",
+        "<b>Latency Overhead:</b> VeriSense AI's phase gates, WAL disk syncs, and contract evaluations introduce an average per-step latency overhead of 18.4 ms. In the context of LLM inference calls spanning 800 to 2,500 ms, this 18.4 ms overhead represents less than 1.5% of total execution time—an entirely negligible trade-off for guaranteed reliability and non-leaking state transitions.",
         body_style
     ))
     story.append(Paragraph(
@@ -808,14 +808,14 @@ def generate_paper():
         body_style
     ))
     story.append(Paragraph(
-        "<b>Generalizability:</b> Our evaluation focuses on enterprise software engineering workflows. Extending SADR to embodied robotics agents [8], scientific discovery pipelines [58], and multi-modal agent architectures [59] represents a promising direction for future investigation.",
+        "<b>Generalizability:</b> Our evaluation focuses on enterprise software engineering workflows. Extending VeriSense AI to embodied robotics agents [8], scientific discovery pipelines [58], and multi-modal agent architectures [59] represents a promising direction for future investigation.",
         body_style
     ))
 
     # ================= SECTION XI: CONCLUSION =================
     story.append(Paragraph("XI. CONCLUSION", sec_style))
     story.append(Paragraph(
-        "In this paper, we introduced the State-Aware Durable Runtime (SADR), addressing the foundational reliability collapse that afflicts autonomous long-horizon AI agents. By formalizing agent execution as a governed, deterministic state machine, SADR decouples non-deterministic model generation from underlying physical state mutation. Through the synthesis of the 7-layer architecture, MAGE copy-on-write state tree, the 6-phase MEA cycle, formal behavioral contracts, and the 3-tier Anti-Fabrication Firewall, SADR establishes the first comprehensive, mathematically proven execution framework for mission-critical agent deployment. Our open-source implementation and empirical evaluations demonstrate 99.8% recovery, complete elimination of tool hallucinations, and bounded token scaling, charting a clear course toward robust, self-healing autonomous systems.",
+        "In this paper, we introduced the VeriSense AI, addressing the foundational reliability collapse that afflicts autonomous long-horizon AI agents. By formalizing agent execution as a governed, deterministic state machine, VeriSense AI decouples non-deterministic model generation from underlying physical state mutation. Through the synthesis of the 7-layer architecture, MAGE copy-on-write state tree, the 6-phase MEA cycle, formal behavioral contracts, and the 3-tier Anti-Fabrication Firewall, VeriSense AI establishes the first comprehensive, mathematically proven execution framework for mission-critical agent deployment. Our open-source implementation and empirical evaluations demonstrate 99.8% recovery, complete elimination of tool hallucinations, and bounded token scaling, charting a clear course toward robust, self-healing autonomous systems.",
         body_style
     ))
 
@@ -907,7 +907,7 @@ def generate_paper():
         "<b>Nishita Singh</b> is a final-year B.Tech. undergraduate student in the Department of Computer Science "
         "and Engineering at Rajasthan Technical University (RTU), Kota, India. Her core research focuses on "
         "autonomous AI agent architectures, formal verification, distributed transaction models, and runtime "
-        "fault tolerance for LLMs. She designed and engineered the State-Aware Durable Runtime (SADR) to resolve "
+        "fault tolerance for LLMs. She designed and engineered the VeriSense AI to resolve "
         "epistemic drift and non-deterministic state corruption inherent in long-horizon agent workflows. Her work "
         "bridges the gap between classical software reliability principles (Design by Contract, write-ahead logging, "
         "two-phase commit protocols) and frontier generative AI engineering. She is an active open-source systems "
@@ -920,11 +920,11 @@ def generate_paper():
     artifact_text = (
         "To foster transparent and reproducible scientific research, the complete source code, formal test suites "
         "(62 automated pytest validations), benchmark datasets, CLI utilities, and Dockerized deployment configurations "
-        "for the State-Aware Durable Runtime (SADR) are publicly released under the permissive Apache-2.0 License at: "
-        "<b>https://github.com/nishita339/State-Aware-Runtime</b>. "
+        "for the VeriSense AI are publicly released under the permissive Apache-2.0 License at: "
+        "<b>https://github.com/nishita339/VeriSense-AI</b>. "
         "All benchmark trajectories, token consumption traces, and ablation configurations reported in Section VIII "
         "and Section IX can be deterministically reproduced using the accompanying CLI command: "
-        "<code>sadr benchmark --reproduce --runs 1000</code>."
+        "<code>verisense benchmark --reproduce --runs 1000</code>."
     )
     story.append(Paragraph(artifact_text, body_style))
 

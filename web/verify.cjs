@@ -6,7 +6,7 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const { simulate, stats } = vm.runInNewContext(
   [read('data.js'), read('engine.js'), '({simulate, stats})'].join('\n')
 );
-const reference = read('../research/sadr/manuscript/evidence/uci_per_seed.csv')
+const reference = read('../research/verisense/manuscript/evidence/uci_per_seed.csv')
   .trim().split(/\r?\n/).slice(1);
 const actual = [];
 for (const profile of ['brief', 'bursty']) {

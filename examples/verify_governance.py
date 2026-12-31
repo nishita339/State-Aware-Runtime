@@ -20,7 +20,7 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "research" / "sadr" / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "research" / "verisense" / "src"))
 
 from state_aware_runtime.config import (
     ActionProposal,
@@ -154,7 +154,7 @@ def main():
     import tempfile
     import shutil
 
-    tmp = Path(tempfile.mkdtemp(prefix="sadr_verify_"))
+    tmp = Path(tempfile.mkdtemp(prefix="verisense_verify_"))
     try:
         test_contract_enforcement()
         test_anti_fabrication_firewall(tmp)

@@ -3,7 +3,7 @@ global:
   evaluation_interval: 5s
 
 scrape_configs:
-  - job_name: "sadr-runtime"
+  - job_name: "verisense-runtime"
     static_configs:
-      - targets: ["sadr-api:8000"]
+      - targets: ["verisense-api:8000"]
     metrics_path: "/metrics"

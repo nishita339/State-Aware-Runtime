@@ -56,7 +56,7 @@ from state_aware_runtime.config import (
 @pytest.fixture
 def tmp_dir():
     """Create a temporary directory for tests."""
-    d = tempfile.mkdtemp(prefix="sadr_test_")
+    d = tempfile.mkdtemp(prefix="verisense_test_")
     yield Path(d)
     shutil.rmtree(d, ignore_errors=True)
 

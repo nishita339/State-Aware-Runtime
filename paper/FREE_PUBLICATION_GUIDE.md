@@ -1,7 +1,7 @@
 # Complete Free Research Paper Publication & Submission Guide
 
 **Author:** Nishita Singh  
-**Paper Title:** *State-Aware Durable Runtime: A Governed Execution Engine for Reliable Long-Horizon AI Agents*  
+**Paper Title:** *VeriSense AI: A Governed Execution Engine for Reliable Long-Horizon AI Agents*
 
 ---
 
@@ -73,7 +73,7 @@ Below are the best platforms, ordered by recommendation:
 
 ### Step 1: Open the LaTeX Paper in Overleaf (Free)
 1. Go to **[https://www.overleaf.com](https://www.overleaf.com)** and create a free account (or log in with Google).
-2. Click **New Project** $\rightarrow$ **Blank Project** $\rightarrow$ Name it `SADR_Research_Paper`.
+2. Click **New Project** $\rightarrow$ **Blank Project** $\rightarrow$ Name it `VeriSense_Research_Paper`.
 3. In your project, upload the following files from your repository's `paper/` folder:
    - `paper/main.tex`
    - `paper/references.bib`
@@ -89,7 +89,7 @@ Below are the best platforms, ordered by recommendation:
 1. Go to **[https://www.techrxiv.org/submit](https://www.techrxiv.org/submit)**.
 2. Sign in with your email or IEEE account.
 3. Fill in the metadata:
-   - **Title:** `State-Aware Durable Runtime: A Governed Execution Engine for Reliable Long-Horizon AI Agents`
+   - **Title:** `VeriSense AI: A Governed Execution Engine for Reliable Long-Horizon AI Agents`
    - **Authors:** Nishita Singh (Department of Computer Science and Engineering)
    - **Subject Area:** Computer Science $\rightarrow$ Artificial Intelligence / Software Engineering
    - **Abstract:** Copy and paste the Abstract from `paper/RESEARCH_PAPER.md`.
@@ -102,6 +102,6 @@ Below are the best platforms, ordered by recommendation:
 
 ### Step 3: Link Your GitHub Repository
 Your paper already cites your live GitHub repository:
-`https://github.com/nishita339/State-Aware-Runtime`
+`https://github.com/nishita339/VeriSense-AI`
 
 This makes your paper **Open Science & Reproducible**, which gives it immense credibility with academic reviewers!

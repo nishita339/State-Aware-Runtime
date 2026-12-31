@@ -1,6 +1,6 @@
 """
 Generate publication-quality infographics and flowcharts (300 DPI)
-for the State-Aware Durable Runtime (SADR) research paper.
+for the VeriSense AI research paper.
 
 TEXT VISIBILITY FOCUS:
 - Large, bold typography (12pt-18pt scaled equivalent)
@@ -40,7 +40,7 @@ def generate_architecture_infographic():
     # Header
     ax.text(
         50, 96.5,
-        "STATE-AWARE DURABLE RUNTIME (SADR): GOVERNED EXECUTION PLANE",
+        "STATE-AWARE DURABLE RUNTIME (VeriSense AI): GOVERNED EXECUTION PLANE",
         ha="center", va="center", fontsize=17, fontweight="heavy", color="#0f172a"
     )
     ax.text(

@@ -35,7 +35,7 @@ def generate_architecture_infographic():
     ax.axis("off")
 
     # Title Banner
-    ax.text(50, 96.5, "SADR 7-LAYER GOVERNED ARCHITECTURE", ha="center", va="center",
+    ax.text(50, 96.5, "VeriSense AI 7-LAYER GOVERNED ARCHITECTURE", ha="center", va="center",
             fontsize=9.8, fontweight="heavy", color="#002B49")
 
     layers = [

@@ -31,8 +31,8 @@ class TestServerAPI:
     def test_prometheus_metrics(self, client: TestClient):
         response = client.get("/metrics")
         assert response.status_code == 200
-        assert "sadr_active_sessions" in response.text
-        assert "sadr_ws_connections" in response.text
+        assert "verisense_active_sessions" in response.text
+        assert "verisense_ws_connections" in response.text
 
     def test_session_lifecycle_and_actions(self, client: TestClient):
         # 1. Create a new session
