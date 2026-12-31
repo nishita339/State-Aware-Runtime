@@ -1,0 +1,62 @@
+name: VeriSense AI Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'research/sadr/SADR-Lab.html'
+      - 'research/sadr/manuscript/SADR-Manuscript.pdf'
+      - 'research/sadr/manuscript/evidence/uci_per_seed.csv'
+      - '.github/workflows/pages.yml'
+permissions:
+  contents: read
+concurrency:
+  group: verisense-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.site.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare 600 results with the study
+        run: node web/verify.cjs
+      - name: Package public files
+        run: |
+          mkdir _site
+          cp web/{styles.css,app.js,data.js,engine.js} LICENSE _site/
+          cp research/sadr/manuscript/SADR-Manuscript.pdf _site/study.pdf
+          sed 's|<body>|<body><a href="./index.html" style="display:block;padding:12px;background:white;color:#006958;text-align:center">Return to VeriSense AI</a>|' research/sadr/SADR-Lab.html > _site/recovery.html
+          sed -e 's|../research/sadr/SADR-Lab.html|recovery.html|g' -e 's|../research/sadr/manuscript/SADR-Manuscript.pdf|study.pdf|g' web/index.html > _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::notice::Select GitHub Actions in Settings > Pages, then run this workflow again."
+          fi
+  deploy:
+    needs: build
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: publish
+        uses: actions/deploy-pages@v4

@@ -2,7 +2,7 @@
 
 **When a Checkpoint Preserves the Wrong Answer**
 
-A reproducible recovery study for Nishita Singh's [State-Aware Runtime](https://github.com/nishita339/State-Aware-Runtime/tree/0474b2f33c2d2d7bdbb61b1f0beeed59bb7ea4f4). This standalone working copy includes the MIT-licensed Python runtime, a study harness, new tests, data and a four-page draft. The public branch has not been changed. The original deployment examples, promotional claims and prior manuscript are omitted from this edition.
+A reproducible recovery study for Nishita Singh's [State-Aware Runtime](https://github.com/nishita339/VeriSense-AI/tree/0474b2f33c2d2d7bdbb61b1f0beeed59bb7ea4f4). This standalone working copy includes the MIT-licensed Python runtime, a study harness, new tests, data and a four-page draft. The public branch has not been changed. The original deployment examples, promotional claims and prior manuscript are omitted from this edition.
 
 ## Run this first
 
