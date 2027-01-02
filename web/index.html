@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VeriSense AI · Verification simulator</title>
+  <title>VeriSense AI · Sensor lab</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,6 +21,7 @@
       <a id="lab" href="../research/verisense/VeriSense-Lab.html">Recovery lab <i data-icon="external"></i></a>
     </div>
     <div class="links">
+      <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Switch theme"><i data-icon="moon"></i></button>
       <a id="paper" href="../research/verisense/manuscript/VeriSense-Manuscript.pdf" target="_blank" rel="noopener"><i data-icon="paper"></i> Paper</a>
       <a href="https://github.com/nishita339/VeriSense-AI" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i> <span>GitHub</span></a>
     </div>
@@ -31,11 +32,14 @@
     <div><h1 id="title">Verification simulator</h1>
       <p id="context" aria-live="polite"></p>
     </div>
+    <div class="tools">
+    <button id="import" class="outline"><i data-icon="upload"></i> Import CSV</button>
     <button class="outline" id="guide" aria-label="How it works"><i data-icon="help"></i> How it works</button>
+    </div>
   </div>
   <section class="controls" aria-label="Experiment settings">
     <label><span><i data-icon="database"></i> Dataset</span>
-      <select id="dataset"><option>UCI Air Quality</option><option>Intel Lab</option></select>
+      <select id="dataset"><option>UCI Air Quality</option><option>Intel Lab</option><option value="custom">My sensor</option></select>
     </label>
     <label><span><i data-icon="pulse"></i> Miss pattern</span>
       <select id="pattern"><option value="brief">Brief misses</option><option value="bursty">Bursty misses</option></select>
@@ -43,11 +47,18 @@
     <label><span><i data-icon="calendar"></i> Schedule</span>
       <select id="seed"></select>
     </label>
+    <label><span><i data-icon="layers"></i> Review window</span>
+      <select id="windowSize"><option value="100">100 readings</option><option value="500">500 readings</option></select>
+    </label>
     <div><span id="budgetLabel"><i data-icon="sliders"></i> Check budget</span>
       <div id="budgets" role="group" aria-labelledby="budgetLabel"></div>
     </div>
     <button id="reset" class="outline" aria-label="Reset settings" title="Reset settings"><i data-icon="reset"></i></button>
   </section>
+  <div class="monitor">
+    <span id="latency"></span>
+    <button id="removeFile" hidden>Remove local data</button>
+  </div>
   <div class="primary">
     <section class="summary" aria-label="Selected strategy">
       <svg id="waves" viewBox="0 0 280 140" aria-hidden="true"></svg>
@@ -63,6 +74,30 @@
       <div id="comparison"></div>
     </section>
   </div>
+  <section id="signal">
+    <div class="line signalTop">
+      <h2>Signal explorer</h2>
+      <div id="sensorTabs" role="group" aria-label="Sensor reading">
+        <button aria-pressed="true" id="tempMode">Temperature</button>
+        <button aria-pressed="false" id="rhMode">Humidity</button>
+      </div>
+      <div class="signalNav">
+        <button id="earlier" class="outline" aria-label="Earlier readings"><i data-icon="left"></i></button>
+        <button id="jump" class="outline">Next error</button>
+        <button id="later" class="outline" aria-label="Later readings"><i data-icon="right"></i></button>
+      </div>
+    </div>
+    <div id="signalContent">
+      <div>
+        <div id="signalLegend" class="legend">
+          <span><i></i>Source</span><span><i></i>Cached</span><span><i></i>Boundary</span><span><i></i>Alert mismatch</span>
+        </div>
+        <div id="timeline" role="group" aria-label="Select an hourly reading"></div>
+        <input id="cursor" type="range" min="0" value="0" aria-label="Inspect a reading">
+      </div>
+      <div id="inspector"></div>
+    </div>
+  </section>
   <div class="secondary">
     <section class="ranking">
       <div class="line"><h2>Strategy ranking</h2><span class="muted">Recall</span></div>
@@ -104,6 +139,19 @@
     <span>Sensor data from <a href="https://doi.org/10.24432/C59K5F">UCI Air Quality, S. De Vito</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and <a href="https://db.csail.mit.edu/labdata/labdata.html">Intel Lab</a></span>
   </footer>
 </main>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="line"><h2 id="importTitle">Import hourly readings</h2>
+    <button class="outline" id="cancelFile" aria-label="Close import"><i data-icon="close"></i></button></div>
+  <p>Use a single sensor with 100 to 20,000 readings. The simulator keeps the file in this tab and generates its own refresh misses.</p>
+  <pre>timestamp,temperature,humidity
+2026-07-01 10:00,34.5,73
+2026-07-01 11:00,35.2,75</pre>
+  <p>Use Celsius and relative humidity in percent. Keep timestamps in ascending order. Whole-hour gaps start fresh segments.</p>
+  <label id="dropZone"><i data-icon="upload"></i><strong>Choose a CSV or drop it here</strong>
+    <input id="file" type="file" accept=".csv,text/csv"></label>
+  <p id="fileError" role="alert"></p>
+  <button id="template" class="outline"><i data-icon="download"></i> Download example CSV</button>
+</dialog>
 <dialog id="modal" aria-labelledby="dialogTitle">
   <div class="line"><h2 id="dialogTitle"></h2><button class="outline" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
   <div id="details"></div>

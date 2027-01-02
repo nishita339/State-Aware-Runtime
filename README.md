@@ -19,17 +19,15 @@ Both cached readings have the same age. Only one decision is wrong. Replaying th
 
 ## Try it in your browser
 
-[Launch VeriSense AI](https://nishita339.github.io/VeriSense-AI/) in your browser. No sign-in is required.
+Download the **ZIP of this branch**, extract it and open **`web/index.html`** to use the latest simulator offline. The [published site](https://nishita339.github.io/VeriSense-AI/) may show an earlier version until this branch is deployed.
 
-For offline use, download the repository ZIP from **Code → Download ZIP**, extract it, and open **`web/index.html`**. The demo runs locally without Python, a GPU, or an API key.
+1. Start with **Brief misses**, schedule **27001**, **100 readings** per window and a **5%** budget. With 449 checks, **Ensemble** catches 87 of 105 errors, **Online ML** catches 82, **Threshold** catches 74 and the original **ML model** catches 69.
+2. In **Signal explorer**, choose **Next error → Inspect decision**. Look at the source and cached readings, forecast, rank and quota. Select **All 10** to pool schedules or change the review window to see the effect of delay.
+3. Use **Import CSV → Download example CSV** to try a local hourly temperature and humidity file. Imported data stays in the browser tab. The simulator generates refresh misses for the replay.
 
-1. Choose **Simulator** with **Brief misses**, schedule **27001** and a **5%** budget.
-2. Compare **Online ML**, **Threshold** and **ML model**. They catch 82, 74 and 69 of the same 105 errors, respectively, with 449 checks each.
-3. Select an audit row to see how it ranked. Use the chart to change budgets or choose **All 10** schedules to compare pooled results.
+The experimental ensemble adds an adaptive 1–8 hour forecast to Online ML. At a 5% budget with 100-reading windows, it caught 33 more errors under brief misses and 41 more under bursty misses across ten schedules on the same UCI trace. Larger windows delay verification. [Read the protocol, results and limitations](web/README.md).
 
-**Online ML** is an experimental extension for the hourly UCI trace. It learns changes in the two alert flags from previously delivered readings. The original ML model stays frozen. [Read the protocol, limits and additional checks](web/README.md).
-
-The simulator replays 8,991 UCI readings. **Study results** preserves the original six-method comparisons for UCI and Intel Lab. Both use real readings with simulated refresh failures.
+**Study results** preserves the original six-method comparisons for UCI and Intel Lab. Both use real readings with simulated refresh failures.
 
 ## How verification works
 
@@ -94,7 +92,7 @@ python -m unittest tests.test_external
 
 After installation, the checks verify archived files, recompute aggregate comparisons and run 17 tests offline. For a fresh training run, follow the [reproduction guide](research/verisense/docs/REPRODUCE.md) and the [UCI follow-up](research/verisense/external/README.md).
 
-To compare the 600 original and 100 new browser results with the Python references, run `node web/verify.cjs` from the repository root.
+Run `node web/verify.cjs` from the repository root to compare 600 archived results, 100 Online ML results and a 400-row comparison of Online ML and Ensemble with Python references. The paired comparison reuses the original 100 Online ML results.
 
 ## Repository map and technology
 
