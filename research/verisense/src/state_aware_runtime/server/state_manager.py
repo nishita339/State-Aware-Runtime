@@ -27,6 +27,7 @@ from state_aware_runtime.config import (
     RecoveryPolicy,
     RuntimeConfig,
     SessionId,
+    StatePhase,
     SubtaskContract,
 )
 from state_aware_runtime.contracts import BehavioralContract, ContractClause, ContractEngine
@@ -104,8 +105,8 @@ class SessionContext:
 
 class DistributedStateManager:
     """
-    Manages active session instances, handles session lifecycle,
-    and supports scaling to millions of users via lazy loading and eviction.
+    Tracks sessions in one process and lazily reloads their snapshots.
+    Shared storage alone does not synchronize multiple live workers.
     """
 
     def __init__(self, server_config: ServerConfig, ws_manager: WebSocketManager) -> None:
@@ -119,17 +120,11 @@ class DistributedStateManager:
     def active_session_count(self) -> int:
         return len(self._active_sessions)
 
-    async def create_session(
-        self,
-        objective: str,
-        tenant_id: str = "default_tenant",
-        max_drift_score: float = 0.27,
-        episodic_decay_rate: float = 0.15,
-        enable_auto_checkpoint: bool = True,
-        initial_state: Optional[dict[str, Any]] = None,
+    def _context(
+        self, session_id: str, tenant_id: str, objective: str,
+        max_drift_score: float, episodic_decay_rate: float, enable_auto_checkpoint: bool,
     ) -> SessionContext:
-        """Create and initialize a new persistent session."""
-        session_id = str(SessionId())
+        """Install identical runtime policies for new and restored sessions."""
         runtime_config = RuntimeConfig(
             session_id=SessionId(value=session_id),
             workspace_dir=self.config.workspace_dir / session_id,
@@ -149,9 +144,6 @@ class DistributedStateManager:
             config=runtime_config,
             ws_manager=self.ws_manager,
         )
-
-        if initial_state:
-            ctx.state_tree.root.state_data = dict(initial_state)
 
         # Register default environment check for honest completion
         ctx.firewall.register_check(
@@ -177,8 +169,43 @@ class DistributedStateManager:
         )
         ctx.contract_engine.register_contract(safety_contract)
 
-        # Persist initial tree to disk
-        self.state_store.save(ctx.state_tree, session_id)
+        return ctx
+
+    def _persist(self, ctx: SessionContext) -> None:
+        cfg = ctx.config
+        self.state_store.save(ctx.state_tree, ctx.session_id, session_metadata={
+            "tenant_id": ctx.tenant_id,
+            "objective": ctx.objective,
+            "created_at": ctx.created_at.isoformat(),
+            "total_actions": ctx.total_actions,
+            "total_tokens": ctx.total_tokens,
+            "status": ctx.status,
+            "completion_verified": ctx.completion_verified,
+            "peak_drift": ctx.peak_drift,
+            "max_drift_score": cfg.contract_policy.max_drift_score,
+            "episodic_decay_rate": cfg.memory_policy.episodic_decay_rate,
+            "enable_auto_checkpoint": cfg.recovery_policy.enable_auto_checkpoint,
+        })
+
+    async def create_session(
+        self,
+        objective: str,
+        tenant_id: str = "default_tenant",
+        max_drift_score: float = 0.27,
+        episodic_decay_rate: float = 0.15,
+        enable_auto_checkpoint: bool = True,
+        initial_state: Optional[dict[str, Any]] = None,
+    ) -> SessionContext:
+        """Create and initialize a new persistent session."""
+        session_id = str(SessionId())
+        ctx = self._context(
+            session_id, tenant_id, objective, max_drift_score,
+            episodic_decay_rate, enable_auto_checkpoint,
+        )
+        ctx.state_tree.root.subtask.objective = objective
+        if initial_state:
+            ctx.state_tree.root.state_data = dict(initial_state)
+        self._persist(ctx)
 
         async with self._lock:
             self._active_sessions[session_id] = ctx
@@ -200,31 +227,38 @@ class DistributedStateManager:
                 ctx.last_accessed = datetime.now(timezone.utc)
                 return ctx
 
-        # Attempt to restore from durable storage
-        try:
-            tree = self.state_store.load(session_id)
-            runtime_config = RuntimeConfig(
-                session_id=SessionId(value=session_id),
-                workspace_dir=self.config.workspace_dir / session_id,
-                state_dir=self.config.storage_dir,
-                log_dir=self.config.log_dir,
-            )
-            ctx = SessionContext(
-                session_id=session_id,
-                tenant_id=self.config.default_tenant_id,
-                objective=tree.root.subtask.objective if tree.root else "Restored task",
-                config=runtime_config,
-                ws_manager=self.ws_manager,
+            try:
+                tree, info = self.state_store.load_session(session_id)
+            except FileNotFoundError:
+                return None
+            ctx = self._context(
+                session_id, info.get("tenant_id", self.config.default_tenant_id),
+                info.get("objective", tree.root.subtask.objective),
+                info.get("max_drift_score", 0.27), info.get("episodic_decay_rate", 0.15),
+                info.get("enable_auto_checkpoint", True),
             )
             ctx.state_tree = tree
-
-            async with self._lock:
-                self._active_sessions[session_id] = ctx
-
+            ctx.created_at = (datetime.fromisoformat(info["created_at"])
+                              if "created_at" in info else tree.root.created_at)
+            if info:
+                ctx.total_actions = info["total_actions"]
+                ctx.total_tokens = info["total_tokens"]
+                ctx.status = info["status"]
+                ctx.completion_verified = info["completion_verified"]
+                ctx.peak_drift = info["peak_drift"]
+            else:
+                # The previous format did not store tenant or request parameters.
+                for node in tree.nodes.values():
+                    ctx.total_actions += len(node.action_trace)
+                    ctx.total_tokens += sum(
+                        row.get("result", {}).get("tokens_used", 0) for row in node.action_trace
+                    )
+                if tree.get_active_node().phase == StatePhase.VERIFIED:
+                    ctx.status = "completed"
+                    ctx.completion_verified = True
+            self._active_sessions[session_id] = ctx
             logger.info("Restored session %s from persistent store", session_id)
             return ctx
-        except FileNotFoundError:
-            return None
 
     async def list_sessions(self) -> list[str]:
         """List all active and durable session IDs."""
@@ -298,7 +332,7 @@ class DistributedStateManager:
                 v, _ = ctx.memory_governor.write(entry)
 
             # Persist state update
-            self.state_store.save(ctx.state_tree, session_id)
+            self._persist(ctx)
 
             await ctx.emit_event(
                 event_type="action_executed" if result.success else "action_failed",
@@ -337,7 +371,7 @@ class DistributedStateManager:
                 ctx.status = "completed"
                 # Mark tree node verified
                 ctx.state_tree.get_active_node().mark_verified()
-                self.state_store.save(ctx.state_tree, session_id)
+                self._persist(ctx)
 
             await ctx.emit_event(
                 event_type="completion_verified" if allowed else "completion_rejected",

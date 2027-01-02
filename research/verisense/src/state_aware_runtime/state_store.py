@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -528,21 +530,41 @@ class StateStore:
         self._state_dir = state_dir
         self._state_dir.mkdir(parents=True, exist_ok=True)
 
-    def save(self, tree: StateTree, session_id: str = "default") -> Path:
+    def save(
+        self, tree: StateTree, session_id: str = "default", *,
+        session_metadata: dict[str, Any] | None = None,
+    ) -> Path:
         """Persist the state tree to disk."""
         file_path = self._state_dir / f"state_{session_id}.json"
         checkpoint = tree.to_checkpoint()
         checkpoint["session_id"] = session_id
         checkpoint["saved_at"] = datetime.now(timezone.utc).isoformat()
 
-        with open(file_path, "w", encoding="utf-8") as f:
-            json.dump(checkpoint, f, indent=2, default=str)
+        if session_metadata is not None:
+            checkpoint["session_metadata"] = session_metadata
+
+        # A new snapshot replaces the previous one only after a complete write.
+        # The metadata and tree must never come from different commits.
+        fd, name = tempfile.mkstemp(dir=self._state_dir, prefix=".checkpoint-")
+        pending = Path(name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(checkpoint, f, indent=2, default=str)
+                f.flush()
+                os.fsync(f.fileno())
+            pending.replace(file_path)
+        finally:
+            pending.unlink(missing_ok=True)
 
         logger.info("StateStore: Saved tree (%d nodes) to %s", tree.total_nodes, file_path)
         return file_path
 
     def load(self, session_id: str = "default") -> StateTree:
-        """Load a state tree from disk."""
+        """Load just the state tree, preserving the existing runtime API."""
+        return self.load_session(session_id)[0]
+
+    def load_session(self, session_id: str) -> tuple[StateTree, dict[str, Any]]:
+        """Read a consistent snapshot. Legacy files contain only the tree."""
         file_path = self._state_dir / f"state_{session_id}.json"
         if not file_path.exists():
             raise FileNotFoundError(f"No saved state for session '{session_id}' at {file_path}")
@@ -552,7 +574,7 @@ class StateStore:
 
         tree = StateTree.from_checkpoint(data)
         logger.info("StateStore: Loaded tree (%d nodes) from %s", tree.total_nodes, file_path)
-        return tree
+        return tree, data.get("session_metadata", {})
 
     def list_sessions(self) -> list[str]:
         """List all saved session IDs."""
