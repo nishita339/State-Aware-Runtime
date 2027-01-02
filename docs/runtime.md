@@ -40,3 +40,9 @@ python first_run.py --fault persistent
 ```
 
 Compare the final code with the grader. Replaying the transient error can restore the correct code. A persistent error can survive replay, even when the same steps run successfully. A blocked report stays available for inspection.
+
+## Session restore
+
+The API saves the last committed state tree together with its objective, tenant, creation time, action and token totals, completion status, verification flag, peak drift and per-session policy settings. Checkpoint writes use a temporary file in the same directory and an atomic replacement. On restart the session manager also reinstalls the default checks and contract.
+
+Existing tree-only files load with available action counts and verification state. Missing objectives and tenant identifiers cannot be recovered from those files. The in-memory memory governor, transient drift history and WebSocket clients are process-local. Use one API worker for local persistence tests. Multiple active workers still need coordinated storage and event delivery.

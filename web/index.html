@@ -1,20 +1,116 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VeriSense AI · Runtime Lab</title><link rel="stylesheet" href="styles.css">
-<header><nav><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#006954"/><path d="M5 18h6l4-10 5 18 4-10h5" fill="none" stroke="#baffc8" stroke-width="2.5" stroke-linejoin="round"/></svg>VeriSense AI <span>Runtime Lab</span></strong><a href="../research/verisense/VeriSense-Lab.html">Recovery lab</a><a href="../research/verisense/manuscript/VeriSense-Manuscript.pdf">Paper (PDF)</a><a href="https://github.com/nishita339/VeriSense-AI">GitHub</a></nav></header>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriSense AI · Verification simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="./index.html" aria-label="VeriSense AI home">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#073e37"/>
+        <path d="m6 18 6 0 4-10 5 20 4-10h5" fill="none" stroke="#acffc5" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>VeriSense<span>AI</span>
+    </a>
+    <div class="tabs">
+      <button id="live" aria-pressed="true">Simulator</button>
+      <button id="pooled" aria-pressed="false">Study results</button>
+      <a id="lab" href="../research/verisense/VeriSense-Lab.html">Recovery lab <i data-icon="external"></i></a>
+    </div>
+    <div class="links">
+      <a id="paper" href="../research/verisense/manuscript/VeriSense-Manuscript.pdf" target="_blank" rel="noopener"><i data-icon="paper"></i> Paper</a>
+      <a href="https://github.com/nishita339/VeriSense-AI" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-icon="github"></i> <span>GitHub</span></a>
+    </div>
+  </nav>
+</header>
 <main>
-<div class="intro"><div><h1>Verification simulator</h1><p>How many incorrect alerts can you catch with a limited number of checks?</p></div><div class="switch"><button id="live" aria-pressed="true">Run model</button><button id="pooled" aria-pressed="false">Study results</button></div></div>
-<section class="controls">
-<label>Dataset<select id="dataset"><option>UCI Air Quality</option><option>Intel Lab</option></select></label>
-<label>Refresh failures<select id="pattern"><option value="brief">Brief misses</option><option value="bursty">Bursty misses</option></select></label>
-<label>Schedule<select id="seed"></select></label>
-<div>Check budget<div class="switch" id="budgets"></div></div></section>
-<p id="context"></p>
-<div class="grid">
-<section><h2>Errors caught by strategy</h2><p>Select a strategy to inspect its recall and missed alerts.</p><div id="bars"></div></section>
-<section class="focus" aria-live="polite"><div id="summary"></div><div class="rule"></div><div id="explain"></div></section>
-</div>
-<section id="events"><div class="line"><h2>Alert audit</h2><select aria-label="Filter alerts" id="filter"><option value="miss">Missed errors</option><option value="hit">Caught errors</option><option value="check">All checked</option><option value="all">All readings</option></select><button id="csv">Export CSV</button></div>
-<div class="scroll"><table><thead><tr><th>Reading time</th><th>Cache age</th><th>Cached °C</th><th>Cached RH</th><th>Alert</th><th>Expected</th><th>Outcome</th></tr></thead><tbody id="body"></tbody></table></div>
-<div class="line"><small id="pages"></small><button id="prev">Previous</button><button id="next">Next</button></div></section>
-<details><summary>How the experiment works</summary><p>Run model scores 8,991 hourly UCI readings in this browser with the exported gradient-boosted trees. Each schedule simulates refresh failures. A missed refresh reuses an older reading, which may still produce the correct alert.</p><p>The alert adds 1 for temperature above 35 °C and 2 for relative humidity at least 80%. Each strategy ranks outputs within a completed batch of 100. The last batch has 91 readings. The check count rounds down per batch. Only after ranking do we compare alerts against the current readings.</p><p>Study results show saved counts pooled over ten schedules on one trace per dataset. The Intel Lab results use the held-out temporal split. These are offline experiments with simulated failures. No live devices are controlled or repaired.</p></details>
-<footer>Study by Nishita Singh · <a href="https://doi.org/10.24432/C59K5F">S. De Vito, Air Quality (UCI, 2008)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Filtered temperature and humidity data with simulated misses.</footer>
-</main><script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script></html>
+  <div class="intro">
+    <div><h1 id="title">Verification simulator</h1>
+      <p id="context" aria-live="polite"></p>
+    </div>
+    <button class="outline" id="guide" aria-label="How it works"><i data-icon="help"></i> How it works</button>
+  </div>
+  <section class="controls" aria-label="Experiment settings">
+    <label><span><i data-icon="database"></i> Dataset</span>
+      <select id="dataset"><option>UCI Air Quality</option><option>Intel Lab</option></select>
+    </label>
+    <label><span><i data-icon="pulse"></i> Miss pattern</span>
+      <select id="pattern"><option value="brief">Brief misses</option><option value="bursty">Bursty misses</option></select>
+    </label>
+    <label><span><i data-icon="calendar"></i> Schedule</span>
+      <select id="seed"></select>
+    </label>
+    <div><span id="budgetLabel"><i data-icon="sliders"></i> Check budget</span>
+      <div id="budgets" role="group" aria-labelledby="budgetLabel"></div>
+    </div>
+    <button id="reset" class="outline" aria-label="Reset settings" title="Reset settings"><i data-icon="reset"></i></button>
+  </section>
+  <div class="primary">
+    <section class="summary" aria-label="Selected strategy">
+      <svg id="waves" viewBox="0 0 280 140" aria-hidden="true"></svg>
+      <div class="summaryTop">
+        <label class="model"><select id="model" aria-label="Selected strategy"></select></label>
+        <span class="badge" id="badge">Experimental</span>
+      </div>
+      <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+    </section>
+    <section class="trend">
+      <div class="line"><h2>Recall by budget</h2><div class="legend" id="legend"></div></div>
+      <div id="chart" aria-label="Select a budget to view its results"></div>
+      <div id="comparison"></div>
+    </section>
+  </div>
+  <div class="secondary">
+    <section class="ranking">
+      <div class="line"><h2>Strategy ranking</h2><span class="muted">Recall</span></div>
+      <div id="bars"></div>
+      <p id="explain"></p>
+    </section>
+    <section id="events">
+      <div class="line audit"><h2>Alert audit</h2>
+        <select id="filter" aria-label="Filter audit">
+          <option value="miss">Missed errors</option><option value="hit">Caught errors</option>
+          <option value="check">Checked readings</option><option value="all">All readings</option>
+        </select>
+        <button class="outline" id="csv"><i data-icon="download"></i> CSV</button>
+      </div>
+      <div class="scroll">
+        <table aria-label="Alert audit, open a reading to inspect its ranking">
+          <thead><tr><th>Reading time</th><th>Age</th><th>Temp.</th><th>Humidity</th><th>Result</th><th aria-label="Inspect"></th></tr></thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <div class="line pages">
+        <span id="pages" aria-live="polite"></span>
+        <button class="outline" aria-label="Previous readings" id="prev"><i data-icon="left"></i></button>
+        <button class="outline" aria-label="Next readings" id="next"><i data-icon="right"></i></button>
+      </div>
+    </section>
+    <section id="pooledReport" hidden>
+      <div class="line"><h2>Comparison across schedules</h2>
+        <button id="totals" class="outline"><i data-icon="download"></i> CSV</button></div>
+      <div class="scroll">
+        <table aria-label="Totals across ten schedules"><thead><tr><th>Strategy</th><th>Caught</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead>
+        <tbody id="pooledBody"></tbody></table>
+      </div>
+      <p id="studyNote"></p>
+    </section>
+  </div>
+  <footer>
+    <span>VeriSense AI &nbsp; / &nbsp; Nishita Singh, RTU Kota</span>
+    <span>Sensor data from <a href="https://doi.org/10.24432/C59K5F">UCI Air Quality, S. De Vito</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and <a href="https://db.csail.mit.edu/labdata/labdata.html">Intel Lab</a></span>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="line"><h2 id="dialogTitle"></h2><button class="outline" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="details"></div>
+</dialog>
+<noscript>This simulator requires JavaScript. All calculations run in your browser.</noscript>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

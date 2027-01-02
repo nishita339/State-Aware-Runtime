@@ -23,11 +23,13 @@ Both cached readings have the same age. Only one decision is wrong. Replaying th
 
 For offline use, download the repository ZIP from **Code → Download ZIP**, extract it, and open **`web/index.html`**. The demo runs locally without Python, a GPU, or an API key.
 
-1. Choose **Run model** with **Brief misses**, schedule **27001** and a **5%** budget.
-2. Compare **ML model** with **Threshold**. They catch 69 and 74 of the same 105 errors, respectively, using 449 checks each.
-3. Inspect **Missed errors** in the audit table. Change the budget to see which decisions get checked next.
+1. Choose **Simulator** with **Brief misses**, schedule **27001** and a **5%** budget.
+2. Compare **Online ML**, **Threshold** and **ML model**. They catch 82, 74 and 69 of the same 105 errors, respectively, with 449 checks each.
+3. Select an audit row to see how it ranked. Use the chart to change budgets or choose **All 10** schedules to compare pooled results.
 
-The simulator runs the exported model on 8,991 UCI readings. **Study results** displays saved comparisons for UCI and Intel Lab. Both use real readings with simulated refresh failures.
+**Online ML** is an experimental extension for the hourly UCI trace. It learns changes in the two alert flags from previously delivered readings. The original ML model stays frozen. [Read the protocol, limits and additional checks](web/README.md).
+
+The simulator replays 8,991 UCI readings. **Study results** preserves the original six-method comparisons for UCI and Intel Lab. Both use real readings with simulated refresh failures.
 
 ## How verification works
 
@@ -40,11 +42,11 @@ flowchart LR
     D --> F[Flag incorrect alerts]
 ```
 
-The model uses 16 features, including cache age, recent refresh misses, changes in visible readings and distance to alert thresholds. The simulator ranks each completed batch before grading it. Unchecked outputs retain an unknown status until the offline audit.
+The original boosting model uses 16 features, including cache age, recent refresh misses, changes in visible readings and distance to alert thresholds. The simulator ranks each completed batch before grading it. Unchecked outputs retain an unknown status until the offline audit.
 
 **Recall** measures the share of all errors caught. **Precision** measures the share of checks that found an error. A high recall can still require many checks per discovery.
 
-## Research findings
+## Original research findings
 
 ### Sharing checks helped overall but reduced sensor coverage
 
@@ -92,7 +94,7 @@ python -m unittest tests.test_external
 
 After installation, the checks verify archived files, recompute aggregate comparisons and run 17 tests offline. For a fresh training run, follow the [reproduction guide](research/verisense/docs/REPRODUCE.md) and the [UCI follow-up](research/verisense/external/README.md).
 
-To compare all 600 browser benchmark results with the Python reference, run `node web/verify.cjs` from the repository root.
+To compare the 600 original and 100 new browser results with the Python references, run `node web/verify.cjs` from the repository root.
 
 ## Repository map and technology
 
